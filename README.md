@@ -35,22 +35,29 @@ and 20,000 simulated paths. They describe the archetypes, not any real operator.
   service is expected in February 2027, subject to safety certification and regulatory approval (F72); no RTS
   fare had been published (F66, F74); the Cross Island Line operating contract was not awarded in November 2024
   and no later award was found (F25, F34).
-- **Same expected margin, very different spread.** Each archetype is priced to give the operator a
-  5% margin on the expected path. Across the simulations the operator
-  loses money over the whole term in 24% of runs under a
+- **Same margin on the expected path, very different spread.** Each archetype is priced to give the operator a
+  5% margin on a path without shocks. Across the simulations the operator
+  loses money over the whole term (present value below zero) in 24% of runs under a
   net-cost concession (A), 3% under a gross-cost service fee
   (B) and 5% under a hybrid with sharing bands (C). The
   authority's position moves the other way: the standard deviation of its present value is
   S$21m under A, S$85m
   under B and S$57m under C.
+- **The order of B and C depends on how they are priced.** The path without shocks leaves out pandemics, so the mean
+  margin across simulations is 3.3% under A,
+  5.1% under B and 4.1% under C.
+  Priced instead to the same 5% mean margin, the loss probabilities are
+  18%, 3%
+  and 2%: A stays far riskier, but C falls below B.
 - **Ridership risk goes where the fare box goes.** A fall in ridership of one tenth costs the operator all of the
   lost surplus under A, none under B and 47% under C
   with the illustrative bands.
 - **Incentives are the price of protection.** Under B the operator keeps nothing from extra ridership, so the
   contract has to buy effort through incentive payments. Under C the operator keeps
-  0.53 of each extra dollar on the expected path and
-  0.11 once profits are in the
-  upper sharing band.
+  0.45 of each extra dollar over the term on the expected path:
+  all of it in the first 5 years, but only
+  0.11 in the last 8,
+  when profits are in the upper sharing band.
 - **Who pays for deferred fare increases depends on one design choice.** Capping yearly fare increases at
   2% instead of 5% costs the
   authority S$222m in present value under A when the deferral
@@ -68,8 +75,8 @@ and 20,000 simulated paths. They describe the archetypes, not any real operator.
   (1.07), while the two published loss-making years used as a
   check show 0.52 and
   0.73; the model is healthier than that history. The
-  high loss probabilities under A and D come from a thin margin meeting assumed volatilities; they are a
-  property of the assumptions, not evidence about any operator.
+  high loss probabilities under A and D come from a thin margin meeting assumed volatilities and a pandemic tail
+  that the pricing leaves out; they are a property of the assumptions, not evidence about any operator.
 
 ## What the public record says
 
@@ -112,7 +119,8 @@ what any contract "is".
 One line, sized on the Downtown Line's 2025 ridership (F52), with an average fare per boarding derived from
 published figures. The four archetypes, with explicit payoff functions in `railca/archetypes.py`:
 
-- **A. Net-cost concession.** The operator keeps fare and non-fare revenue and pays a fixed licence charge.
+- **A. Net-cost concession.** The operator keeps fare and non-fare revenue and pays a licence charge that is
+  fixed apart from indexation to inflation.
 - **B. Gross-cost service fee.** The authority keeps all revenue and pays an indexed fee, with a capped incentive
   or deduction for reliability.
 - **C. Hybrid.** As A, plus the authority shares a fare-revenue shortfall beyond a deadband, and takes a share of
@@ -123,20 +131,28 @@ published figures. The four archetypes, with explicit payoff functions in `railc
 In every archetype, operator payoff plus authority payoff equals the system surplus; a property test checks this.
 The Monte Carlo draws ridership (with a pandemic-like tail taken from the 2020 to 2023 ridership record, F50),
 energy prices, wage growth and inflation, and applies the fare formula with a yearly cap so that fare increases
-lag costs.
+can lag costs. On the expected path the cap does not bind.
 
 ### Distribution of outcomes
 
-Present values in S$ million. "Worst-tail average" is the mean of the worst twentieth of runs.
+Present values in S$ million. "Loss over the term" means a present value below zero; "worst-tail average" is the
+mean of the worst twentieth of runs. The last loss column re-prices each archetype to a
+5% mean margin across the simulated paths; the other columns use the price
+set on the expected path.
 
-| Archetype | Margin: 5th percentile | Median | 95th percentile | Loss in a given year | Loss over the term | Operator worst-tail average | Authority: standard deviation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| A. Net-cost concession | -4.2% | 4.6% | 7.8% | 39% | 24% | -181 | 21 |
-| B. Gross-cost service fee | 0.7% | 5.6% | 7.4% | 7% | 3% | -41 | 85 |
-| C. Hybrid with sharing bands | 0.8% | 4.7% | 5.7% | 21% | 5% | -40 | 57 |
-| D. Long concession, operator-set fares | -4.3% | 4.5% | 7.8% | 27% | 23% | -165 | 4 |
+| Archetype | Margin: mean | 5th percentile | Median | 95th percentile | Loss in a given year | Loss over the term | Loss over the term if priced to the same mean margin | Operator worst-tail average | Authority: standard deviation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A. Net-cost concession | 3.3% | -4.2% | 4.6% | 7.8% | 39% | 24% | 18% | -181 | 21 |
+| B. Gross-cost service fee | 5.1% | 0.7% | 5.6% | 7.4% | 7% | 3% | 3% | -41 | 85 |
+| C. Hybrid with sharing bands | 4.1% | 0.8% | 4.7% | 5.7% | 21% | 5% | 2% | -40 | 57 |
+| D. Long concession, operator-set fares | 3.3% | -4.3% | 4.5% | 7.8% | 27% | 23% | 15% | -165 | 4 |
 
 ![Operator margin spread by archetype](figures/margin_spread.png)
+
+Losses in a given year are partly timing. Revenue grows faster than costs in the model, so even without any
+shock the operator is in deficit in the first 5 of
+15 years under A, 2 under C,
+2 under D and 0 under B.
 
 Archetype D pays for its own operating assets, so its authority column is not comparable with the others. Over a
 30-year term the chance of at least one pandemic-like event at
@@ -163,6 +179,9 @@ Under B a rise in energy or wage costs also raises regulated fares through the f
 authority's position improves slightly while the operator's worsens: the fee is only partly indexed.
 
 ### Marginal incentives
+
+Measured in the sixth year of the term. Under C the share changes over the term, because the operator's margin rises
+through the bands: see the headline above and `incentive_over_term` in `results/archetypes.json`.
 
 | State of the world | Archetype | Kept from S$1 of extra surplus from ridership | Kept from S$1 of cost saved | Gain from one standard deviation of reliability (S$m a year) |
 | --- | --- | ---: | ---: | ---: |
@@ -192,8 +211,8 @@ and one with a higher quality score. The cheaper bidder wins until the weight on
 
 | Fee relative to the calibrated level | Mean margin | 5th percentile margin | Loss over the term |
 | ---: | ---: | ---: | ---: |
-| calibrated | 5.0% | 1.3% | 3% |
-| -4% | 1.1% | -2.8% | 19% |
+| calibrated | 5.0% | 1.3% | 2% |
+| -4% | 1.1% | -2.8% | 16% |
 | -8% | -3.2% | -7.3% | 100% |
 | -12% | -7.9% | -12.2% | 100% |
 
@@ -275,7 +294,8 @@ These are benefits to travellers, not operator revenue, and the minutes saved ar
 - Contract terms in the model are placeholders. Real sharing bands, incentive sizes, fee indexation and any
   concession payments are not public.
 - Costs do not respond to ridership, demand does not respond to fares, and the drivers are drawn independently.
-- The fare per boarding is backed out from one published contribution figure and is approximate.
+- The fare per boarding is backed out from one published contribution figure and is approximate. The boardings
+  include the Thomson-East Coast Line, whose fares go to the Government, so it may be slightly low.
 - Operator financials used for the check are old (2017 and 2018) or cover bus and rail together.
 - "None found" rows (F34, F37) are absence of evidence on one date.
 - The fact base is a snapshot on 2026-11-23. The RTS Link opening and fares are moving
@@ -336,9 +356,9 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # or .venv/bin/python
 python scripts/run_all.py            # results/*.json, the workbook, figures (offline)
 python scripts/build_docs.py         # README and docs from templates
-python -m pytest -q                  # 70 tests, offline
+python -m pytest -q                  # 75 tests, offline
 python scripts/mutate.py --record final
-python scripts/verify_facts.py       # needs network: re-opens every source
+python scripts/verify_facts.py       # needs network: re-opens every source; add --record to update the record
 ```
 
 The Excel workbook `results/rail_contract_model.xlsx` holds the expected-path model for the four archetypes and
@@ -346,7 +366,7 @@ a ridership-by-cost scenario grid as live formulas. A test evaluates
 1,052 formula cells with the `formulas` package and compares
 633 of them with the Python model.
 
-Mutation testing: 63 of 63 hand-written mutants
+Mutation testing: 66 of 66 hand-written mutants
 are killed by the test suite (61 of 63 on the first
 run; see `results/mutation.json`).
 

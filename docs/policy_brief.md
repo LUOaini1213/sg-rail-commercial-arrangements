@@ -30,7 +30,7 @@ It does not recommend one.
 
 ## Options
 
-- **A. Net-cost concession.** Operator keeps revenue, pays a fixed charge.
+- **A. Net-cost concession.** Operator keeps revenue, pays a fixed (inflation-indexed) charge.
 - **B. Gross-cost service fee.** Authority keeps revenue, pays an indexed fee with incentives and deductions.
 - **C. Hybrid.** Net-cost base; the authority shares a revenue shortfall beyond a deadband and takes a share of
   profit above set margins.
@@ -40,16 +40,18 @@ It does not recommend one.
 
 A stylised line, sized on one existing line's 2025 ridership (F52), was simulated 20,000
 times over 15 years. Each option was priced to give the operator the same
-5% margin on the expected path, so differences come from risk and not
-from price.
+5% margin on a path without shocks. That path leaves out pandemics, so mean
+margins differ; one row re-prices all four to the same mean margin, and there C falls below B.
 
 | | A | B | C | D |
 |---|---:|---:|---:|---:|
+| Operator margin, mean | 3.3% | 5.1% | 4.1% | 3.3% |
 | Operator margin, fifth percentile | -4.2% | 0.7% | 0.8% | -4.3% |
 | Operator margin, ninety-fifth percentile | 7.8% | 7.4% | 5.7% | 7.8% |
 | Operator loses money over the term | 24% | 3% | 5% | 23% |
+| The same, priced to equal mean margin | 18% | 3% | 2% | 15% |
 | Authority's present value, standard deviation (S$m) | 21 | 85 | 57 | 4 |
-| Operator keeps, per extra dollar from ridership | 1.00 | 0.00 | 0.53 | 1.00 |
+| Operator keeps, per extra dollar from ridership over the term | 1.00 | 0.00 | 0.45 | 1.00 |
 
 Four points follow.
 
@@ -60,9 +62,8 @@ Four points follow.
 2. **Protection costs incentive.** B removes the operator's reason to grow ridership, so effort has to be bought
    through the incentive regime; in the model one standard deviation of reliability moves
    S$20m of present value between the parties. C keeps about
-   half the incentive on the expected path but only
-   0.11 per dollar once the upper
-   band applies.
+   half the incentive over the term, but only 0.11 per dollar in the last
+   8 years, when the upper band applies.
 3. **Fare lag is a contract term in disguise.** If yearly fare increases are capped at
    2% and the deferral is covered by subsidy, the authority bears
    about S$222m under A; uncovered, the operator bears
@@ -77,8 +78,8 @@ Four points follow.
 **Procurement.** With two illustrative bidders 8% apart on price, the cheaper
 wins until quality carries more than 47% of the score. A fixed fee
 4% below the calibrated level raises the chance of a loss over
-an 11-year term from 3% to
-19%. Evaluating quality before price, as published for
+an 11-year term from 2% to
+16%. Evaluating quality before price, as published for
 one tender (F24), is one protection; testing a bid against cost scenarios is another.
 
 **RTS Link.** The published opening estimate of 40,000 passengers a day (F69) is

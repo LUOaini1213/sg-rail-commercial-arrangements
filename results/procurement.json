@@ -105,7 +105,7 @@
       "fee_m": 146.4463258951218,
       "margin_mean": 0.05034939313069832,
       "margin_p5": 0.013017400539213148,
-      "p_loss_cumulative": 0.02955,
+      "p_loss_cumulative": 0.0236,
       "p_loss_year": 0.05165909090909091
     },
     {
@@ -113,7 +113,7 @@
       "fee_m": 140.5884728593169,
       "margin_mean": 0.010780617844477357,
       "margin_p5": -0.028106874438319693,
-      "p_loss_cumulative": 0.1866,
+      "p_loss_cumulative": 0.16275,
       "p_loss_year": 0.25683181818181816
     },
     {
@@ -121,7 +121,7 @@
       "fee_m": 134.73061982351206,
       "margin_mean": -0.03222892051011043,
       "margin_p5": -0.07280717332694207,
-      "p_loss_cumulative": 0.9974,
+      "p_loss_cumulative": 0.99695,
       "p_loss_year": 0.8769
     },
     {

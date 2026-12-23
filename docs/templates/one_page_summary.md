@@ -16,17 +16,19 @@ contract was {{fact:F25}} in November 2024 (F25). The RTS Link has a {{fact:F64}
 fares and service expected in {{fact:F72}} (F64, F66, F72); no fare had been announced when sources were checked.
 
 **What the stylised model shows** ({{archetypes.json:n_sims|int}} simulations, {{archetypes.json:years|int}}
-years, every option priced to the same {{archetypes.json:params.target_margin|pct0}} expected margin):
+years, every option priced to a {{archetypes.json:params.target_margin|pct0}} margin on a path without shocks):
 
 | Option | Operator loses money over the term | Authority's present value: standard deviation (S$m) | Operator keeps per extra ridership dollar |
 |---|---:|---:|---:|
-| A. Net-cost concession | {{archetypes.json:metrics.A.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.A.authority_npv_sd|.0f}} | {{archetypes.json:marginal_incentives.expected.A.revenue|.2f}} |
-| B. Gross-cost service fee | {{archetypes.json:metrics.B.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.B.authority_npv_sd|.0f}} | {{archetypes.json:marginal_incentives.expected.B.revenue|.2f}} |
-| C. Hybrid with sharing bands | {{archetypes.json:metrics.C.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.C.authority_npv_sd|.0f}} | {{archetypes.json:marginal_incentives.expected.C.revenue|.2f}} |
-| D. Long concession, operator-set fares | {{archetypes.json:metrics.D.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.D.authority_npv_sd|.0f}} | {{archetypes.json:marginal_incentives.expected.D.revenue|.2f}} |
+| A. Net-cost concession | {{archetypes.json:metrics.A.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.A.authority_npv_sd|.0f}} | {{archetypes.json:incentive_over_term.A.whole_term|.2f}} |
+| B. Gross-cost service fee | {{archetypes.json:metrics.B.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.B.authority_npv_sd|.0f}} | {{archetypes.json:incentive_over_term.B.whole_term|.2f}} |
+| C. Hybrid with sharing bands | {{archetypes.json:metrics.C.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.C.authority_npv_sd|.0f}} | {{archetypes.json:incentive_over_term.C.whole_term|.2f}} |
+| D. Long concession, operator-set fares | {{archetypes.json:metrics.D.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.D.authority_npv_sd|.0f}} | {{archetypes.json:incentive_over_term.D.whole_term|.2f}} |
 
 - Risk moves; it is not removed. The more the operator is protected, the more the authority's budget varies and
   the less the operator gains from growing ridership.
+- The order of B and C depends on pricing: at the same mean margin, losses are
+  {{archetypes.json:same_mean_margin.B.p_loss_cumulative|pct0}} and {{archetypes.json:same_mean_margin.C.p_loss_cumulative|pct0}}.
 - A cap on yearly fare increases is a risk-allocation choice: covered by subsidy it falls on the authority
   (about S${{archetypes.json:headline.fare_cap_cost_authority_A|.0f}}m in the model), uncovered on the operator.
 - A long term raises tail exposure: over {{archetypes.json:concession_30_years.years|int}} years the assumed

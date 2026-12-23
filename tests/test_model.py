@@ -120,6 +120,17 @@ def test_calibration_hits_the_target_margin_for_every_archetype():
     assert analysis.cumulative_margin(r["operator"], r["revenue"])[0] == pytest.approx(P["target_margin"], abs=1e-9)
 
 
+def test_matching_the_mean_margin_on_simulated_paths():
+    d = paths.simulate(P, 2000, 6)
+    matched = analysis.match_mean_margin(P, d, TERMS)
+    before, after = analysis.payoffs(P, d, TERMS), analysis.payoffs(P, d, matched)
+    for k in analysis.ARCHETYPES:
+        assert analysis.cumulative_margin(after[k]["operator"], after[k]["revenue"]).mean() == pytest.approx(0.05, abs=1e-9)
+    assert analysis.cumulative_margin(before["A"]["operator"], before["A"]["revenue"]).mean() < 0.04
+    assert matched["A"] < TERMS["A"] and matched["C"] < TERMS["C"]   # pricing in the pandemic tail lowers the charge
+    assert abs(matched["B"] - TERMS["B"]) < 1.0
+
+
 def test_payoffs_base_year_by_hand():
     res = analysis.payoffs(P, paths.deterministic(P), TERMS)
     fare, nonfare = P["fare"] * P["trips_m"], P["nonfare_share"] * P["fare"] * P["trips_m"]
@@ -222,6 +233,19 @@ def test_marginal_incentives():
     assert high["C"]["revenue"] < e["C"]["revenue"] < 1.0
 
 
+def test_incentive_over_the_term():
+    inc = analysis.incentive_over_term(P, TERMS)
+    assert inc["A"]["whole_term"] == pytest.approx(1.0) and inc["D"]["whole_term"] == pytest.approx(1.0)
+    assert inc["B"]["whole_term"] == pytest.approx(0.0)
+    c = inc["C"]["by_year"]
+    lower = 1 - 0.5 * (1 - 0.05)                               # half of the profit above 5% of revenue is shared
+    upper = 1 - 0.5 * (0.08 - 0.05) - 0.95 * (1 - 0.08)        # and 95% of the profit above 8%
+    assert c[0] == pytest.approx(1.0) and c[5] == pytest.approx(lower) and c[-1] == pytest.approx(upper)
+    base = analysis.payoffs(P, paths.deterministic(P), TERMS)["C"]
+    weight = (base["surplus"] + paths.deterministic(P)["opex"])[0] / 1.04 ** np.arange(15)   # extra surplus is 0.1% of revenue
+    assert inc["C"]["whole_term"] == pytest.approx(np.average(c, weights=weight))
+
+
 def test_tornado_signs():
     rows = {r["driver"]: r for r in analysis.tornado(P, TERMS)}
     rid = rows["Ridership -10% / +10%"]
@@ -245,6 +269,10 @@ def test_run_small():
     assert m["A"]["p_loss_cumulative"] > m["C"]["p_loss_cumulative"]
     assert out["concession_30_years"]["p_at_least_one_pandemic"] == pytest.approx(1 - 0.98 ** 29)
     assert out["concession_30_years"]["years"] == 30
+    assert out["expected_path_loss_years"] == {"A": 5, "B": 0, "C": 2, "D": 2}
+    same = out["same_mean_margin"]
+    assert all(same[k]["margin_mean"] == pytest.approx(0.05, abs=1e-9) for k in analysis.ARCHETYPES)
+    assert same["C"]["p_loss_cumulative"] < same["B"]["p_loss_cumulative"] < same["A"]["p_loss_cumulative"]
     assert out["base_year"]["fare_to_opex"] == pytest.approx(P["fare"] * P["trips_m"] / 135.0)
 
 
@@ -330,6 +358,14 @@ def test_aggressive_bids_get_riskier():
         assert b["margin_p5"] < a["margin_p5"] and b["p_loss_year"] >= a["p_loss_year"]
     assert rows[0]["p_loss_cumulative"] < 0.1 < rows[2]["p_loss_cumulative"]
     assert rows[0]["margin_p5"] < rows[0]["margin_mean"]
+
+
+def test_bid_loss_is_a_negative_present_value():
+    row = procurement.aggressive_bids(P, n=3000, seed=9)[1]
+    terms = analysis.calibrate(P, 11)
+    r = analysis.payoffs(P, paths.simulate(P, 3000, 9, 11), dict(terms, B=terms["B"] * 0.96))["B"]
+    assert row["p_loss_cumulative"] == pytest.approx((analysis.npv(r["operator"], P["discount"]) < 0).mean())
+    assert row["p_loss_cumulative"] < (r["operator"].sum(axis=1) < 0).mean()
 
 
 def test_margin_is_revenue_weighted_and_small_profits_are_not_losses():

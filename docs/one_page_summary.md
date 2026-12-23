@@ -16,17 +16,19 @@ contract was not awarded in November 2024 (F25). The RTS Link has a 30-year firs
 fares and service expected in February 2027 (F64, F66, F72); no fare had been announced when sources were checked.
 
 **What the stylised model shows** (20,000 simulations, 15
-years, every option priced to the same 5% expected margin):
+years, every option priced to a 5% margin on a path without shocks):
 
 | Option | Operator loses money over the term | Authority's present value: standard deviation (S$m) | Operator keeps per extra ridership dollar |
 |---|---:|---:|---:|
 | A. Net-cost concession | 24% | 21 | 1.00 |
 | B. Gross-cost service fee | 3% | 85 | 0.00 |
-| C. Hybrid with sharing bands | 5% | 57 | 0.53 |
+| C. Hybrid with sharing bands | 5% | 57 | 0.45 |
 | D. Long concession, operator-set fares | 23% | 4 | 1.00 |
 
 - Risk moves; it is not removed. The more the operator is protected, the more the authority's budget varies and
   the less the operator gains from growing ridership.
+- The order of B and C depends on pricing: at the same mean margin, losses are
+  3% and 2%.
 - A cap on yearly fare increases is a risk-allocation choice: covered by subsidy it falls on the authority
   (about S$222m in the model), uncovered on the operator.
 - A long term raises tail exposure: over 30 years the assumed

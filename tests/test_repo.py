@@ -123,6 +123,17 @@ def test_fact_counts_and_conflicts():
     assert check["verified_quotes_missing"] == [] and check["n_verified_quotes_found"] == c["n_verified"]
 
 
+def test_verify_facts_never_replaces_the_record_after_a_failed_or_cached_run(tmp_path, monkeypatch):
+    from scripts import verify_facts as vf
+    monkeypatch.setattr(vf, "MANIFEST", tmp_path / "manifest.csv")
+    monkeypatch.setattr(vf, "OUT", tmp_path / "fact_check.json")
+    monkeypatch.setattr(vf, "fetch", lambda url, cache, refresh: tmp_path / "missing")
+    for extra in ([], ["--record"], ["--cached", "--record"]):
+        monkeypatch.setattr(sys, "argv", ["verify_facts.py", "--cache", str(tmp_path / "c"), *extra])
+        assert vf.main() == 1
+    assert not vf.MANIFEST.exists() and not vf.OUT.exists()
+
+
 def test_manifest_covers_every_source():
     with (ROOT / "data" / "sources_manifest.csv").open(encoding="utf-8", newline="") as fh:
         man = {r["url"]: r for r in csv.DictReader(fh)}
@@ -237,6 +248,8 @@ def test_ci_workflow_runs_offline_steps():
     wf = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     for step in ("run_all.py", "build_docs.py --check", "pytest", "mutate.py"):
         assert step in wf
+    # run_all.py overwrites results/, so the committed results have to be tested before it runs
+    assert wf.index("run: python -m pytest") < wf.index("run: python scripts/run_all.py")
     assert "verify_facts" not in wf and "fetch_fx" not in wf
 
 
@@ -254,12 +267,14 @@ def test_mutation_record_is_complete():
         assert len(rec[key]["survivors"]) == rec[key]["total"] - rec[key]["killed"]
     assert rec["final"]["killed"] + len(rec["final"]["equivalent"]) == rec["final"]["total"]
     assert rec["final"]["killed"] >= rec["first"]["killed"]
+    from scripts import mutate
+    assert rec["final"]["total"] == len(mutate.MUTANTS)
 
 
 # --- golden: committed results equal a fresh run -----------------------------------------------------------------
 @pytest.mark.golden
 def test_committed_results_match_a_fresh_run():
-    from railca import procurement, rts
+    from scripts import run_all
 
     def close(a, b, path=""):
         if isinstance(a, dict):
@@ -275,12 +290,22 @@ def test_committed_results_match_a_fresh_run():
         else:
             assert a == b, path
 
-    committed = json.loads((ROOT / "results" / "archetypes.json").read_text(encoding="utf-8"))
-    fresh = analysis.run(P)
-    for k in fresh:
-        close(json.loads(json.dumps(fresh[k])), committed[k], k)
-    close(json.loads(json.dumps(rts.run())), json.loads((ROOT / "results" / "rts.json").read_text(encoding="utf-8")), "rts")
-    proc = json.loads((ROOT / "results" / "procurement.json").read_text(encoding="utf-8"))
-    close(json.loads(json.dumps(procurement.run(P)["aggressive_bids"])), proc["aggressive_bids"], "bids")
+    fresh = run_all.compute()
+    assert set(fresh) == {"archetypes.json", "rts.json", "procurement.json", "provenance.json"}
+    for name, obj in fresh.items():
+        close(json.loads(json.dumps(obj)), json.loads((ROOT / "results" / name).read_text(encoding="utf-8")), name)
     wb = json.loads((ROOT / "results" / "workbook.json").read_text(encoding="utf-8"))
     assert wb["max_abs_difference"] < 1e-9 and wb["cells_compared"] > 500
+
+
+@pytest.mark.golden
+def test_committed_workbook_matches_a_fresh_build(tmp_path):
+    new = load_workbook(workbook.build(P, TERMS, tmp_path / "fresh.xlsx"))
+    old = load_workbook(workbook.PATH)
+    assert old.sheetnames == new.sheetnames
+    for ws in new:
+        assert old[ws.title].dimensions == ws.dimensions
+        for row in ws.iter_rows():
+            for c in row:
+                got = old[ws.title][c.coordinate].value
+                assert got == (pytest.approx(c.value, rel=1e-9, abs=1e-9) if isinstance(c.value, float) else c.value), (ws.title, c.coordinate)

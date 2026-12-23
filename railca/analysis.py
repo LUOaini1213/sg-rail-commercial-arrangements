@@ -48,9 +48,9 @@ def npv(x: np.ndarray, rate: float) -> np.ndarray:
     return (x / (1.0 + rate) ** t).sum(axis=1)
 
 
-def _solve(f, lo: float, hi: float, increasing: bool) -> float:
+def _solve(f, lo: float, hi: float, increasing: bool, iterations: int = 200) -> float:
     """Bisection for f(x) = 0 on [lo, hi] where f is monotone."""
-    for _ in range(200):
+    for _ in range(iterations):
         mid = 0.5 * (lo + hi)
         if (f(mid) > 0) == increasing:
             hi = mid
@@ -62,8 +62,8 @@ def _solve(f, lo: float, hi: float, increasing: bool) -> float:
 def calibrate(p: dict, years: int | None = None) -> dict:
     """Set each archetype's charge or fee so that the expected-path cumulative operator margin hits the target.
 
-    This puts the four contracts on the same expected footing, so that differences in the results
-    come from how each one passes risk around and not from one being priced more generously.
+    The expected path has no pandemic and no noise, so the four contracts share this margin but not the
+    same mean margin across simulated paths; match_mean_margin re-prices them on the latter.
     """
     drv = paths.deterministic(p, years)
     terms = {"A": 0.0, "B": 0.0, "C": 0.0, "D": 0.0,
@@ -76,6 +76,17 @@ def calibrate(p: dict, years: int | None = None) -> dict:
             return float(cumulative_margin(r["operator"], r["revenue"])[0]) - p["target_margin"]
         terms[k] = _solve(gap, -2000.0, 2000.0, increasing=(k == "B"))
     return terms
+
+
+def match_mean_margin(p: dict, drv: dict, terms: dict) -> dict:
+    """Re-price each archetype so that its MEAN cumulative margin across the simulated paths hits the target."""
+    out = dict(terms)
+    for k in ARCHETYPES:
+        def gap(x, k=k):
+            r = payoffs(p, drv, dict(terms, **{k: x}))[k]
+            return float(cumulative_margin(r["operator"], r["revenue"]).mean()) - p["target_margin"]
+        out[k] = _solve(gap, terms[k] - 100.0, terms[k] + 100.0, increasing=(k == "B"), iterations=50)
+    return out
 
 
 def cvar(x: np.ndarray, alpha: float = 0.05) -> float:
@@ -173,6 +184,21 @@ def marginal_incentives(p: dict, terms: dict, year: int = 5) -> dict:
     return out
 
 
+def incentive_over_term(p: dict, terms: dict) -> dict:
+    """Operator's share of the present value of slightly higher ridership in every year, expected path.
+
+    by_year gives the same share year by year: under C it depends on which profit band the year falls in.
+    """
+    base = payoffs(p, paths.deterministic(p), terms)
+    more = payoffs(p, paths.deterministic(p, shock={"ridership_mult": 1.001}), terms)
+    out = {}
+    for k in ARCHETYPES:
+        d_op, d_all = more[k]["operator"] - base[k]["operator"], more[k]["surplus"] - base[k]["surplus"]
+        out[k] = {"whole_term": float(npv(d_op, p["discount"])[0] / npv(d_all, p["discount"])[0]),
+                  "by_year": (d_op / d_all)[0].tolist()}
+    return out
+
+
 TORNADO = [
     ("Ridership -10% / +10%", {"ridership_mult": 0.9}, {"ridership_mult": 1.1}),
     ("Energy price +30% / -30%", {"energy_mult": 1.3}, {"energy_mult": 0.7}),
@@ -196,8 +222,10 @@ def tornado(p: dict, terms: dict) -> list[dict]:
 
 def run(p: dict, n: int = 20000, seed: int = 20261123) -> dict:
     terms = calibrate(p)
-    res = payoffs(p, paths.simulate(p, n, seed), terms)
-    m = metrics(p, res)
+    drv = paths.simulate(p, n, seed)
+    m = metrics(p, payoffs(p, drv, terms))
+    mean_terms = match_mean_margin(p, drv, terms)
+    mean_m = metrics(p, payoffs(p, drv, mean_terms))
     long_terms = calibrate(p, 30)
     long_res = payoffs(p, paths.simulate(p, n, seed + 1, 30), long_terms)
     long_m = metrics(p, long_res)["D"]
@@ -212,10 +240,14 @@ def run(p: dict, n: int = 20000, seed: int = 20261123) -> dict:
             "fare_to_opex": float(terms["projected_fare_rev"][0] / p["opex_m"]),
         },
         "deterministic_margin": {k: float(cumulative_margin(det[k]["operator"], det[k]["revenue"])[0]) for k in ARCHETYPES},
+        "expected_path_loss_years": {k: int((det[k]["operator"][0] < 0).sum()) for k in ARCHETYPES},
         "metrics": m,
+        "same_mean_margin": {k: {"term": float(mean_terms[k]), **{x: mean_m[k][x] for x in (
+            "margin_mean", "margin_p5", "p_loss_cumulative", "authority_npv_sd")}} for k in ARCHETYPES},
         "concession_30_years": {**long_m, "years": 30, "fixed_payment_m": float(long_terms["D"]),
                                 "p_at_least_one_pandemic": float(1.0 - (1.0 - p["pandemic_prob"]) ** 29)},
         "risk_allocation": risk_allocation(p, terms),
         "marginal_incentives": marginal_incentives(p, terms),
+        "incentive_over_term": incentive_over_term(p, terms),
         "tornado": tornado(p, terms),
     }

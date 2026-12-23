@@ -1,7 +1,7 @@
 """Run every analysis offline and write results/*.json, the Excel workbook and the figures.
 
 Usage: python scripts/run_all.py [--no-figures]
-Deterministic: fixed seeds, no network. tests/test_repo.py re-runs the numbers and compares.
+Deterministic: fixed seeds, no network. tests/test_repo.py calls compute() and compares every value with results/.
 """
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ def figures(arche: dict, r: dict) -> None:
     ax.set_yticks(range(len(A)))
     ax.set_yticklabels([f"{k}. {analysis.NAMES[k]}" for k in reversed(A)])
     ax.set_xlabel("Operator margin over the term, % of revenue (5th to 95th percentile)", fontsize=9)
-    ax.set_title("Same expected margin, different spread", loc="left", fontsize=11)
+    ax.set_title("Same margin on the expected path, different spread", loc="left", fontsize=11)
     ax.grid(axis="y", visible=False)
     ax.set_xlim(right=ax.get_xlim()[1] + 2.2)
     fig.text(0.01, 0.01, note, fontsize=7.5, color=MUTED)
@@ -167,9 +167,8 @@ def figures(arche: dict, r: dict) -> None:
     plt.close(fig)
 
 
-def main() -> None:
-    RESULTS.mkdir(exist_ok=True)
-    FIGURES.mkdir(exist_ok=True)
+def compute() -> dict:
+    """Every results file except workbook.json, as {file name: content}. Writes nothing."""
     params.check_anchor_ids()
     p = params.base_params()
     arche = analysis.run(p)
@@ -182,20 +181,29 @@ def main() -> None:
                          "ridership_share_C": ra["ridership"]["C"]["operator_share"],
                          "pandemic_share_C": ra["pandemic"]["C"]["operator_share"],
                          "reliability_swing_B": ra["reliability"]["B"]["authority"]}
+    by_year = arche["incentive_over_term"]["C"]["by_year"]
+    arche["headline"].update({"C_keep_first_year": by_year[0], "C_keep_last_year": by_year[-1],
+                              "C_years_keeping_all": sum(v > 0.999 for v in by_year),
+                              "C_years_upper_band": sum(v < 0.2 for v in by_year)})
     arche["mapping"] = mapping()
-    dump("archetypes.json", arche)
-    r = rts.run()
-    dump("rts.json", r)
     proc = procurement.run(p)
     proc["params"] = {"gap": params.JRL_BID_GAP}
-    dump("procurement.json", proc)
     labels = [row[1] for row in params.PROVENANCE]
-    dump("provenance.json", {"n_inputs": len(labels), **{k: labels.count(k) for k in
-                             ("REAL", "DERIVED", "ASSUMPTION", "ILLUSTRATIVE", "SYNTHETIC")},
-                             "facts": factbase.counts()})
+    provenance = {"n_inputs": len(labels), **{k: labels.count(k) for k in
+                  ("REAL", "DERIVED", "ASSUMPTION", "ILLUSTRATIVE", "SYNTHETIC")}, "facts": factbase.counts()}
+    return {"archetypes.json": arche, "rts.json": rts.run(), "procurement.json": proc, "provenance.json": provenance}
+
+
+def main() -> None:
+    RESULTS.mkdir(exist_ok=True)
+    FIGURES.mkdir(exist_ok=True)
+    out = compute()
+    for name, obj in out.items():
+        dump(name, obj)
+    p = params.base_params()
     dump("workbook.json", workbook_check(p, analysis.calibrate(p)))
     if "--no-figures" not in sys.argv:
-        figures(arche, r)
+        figures(out["archetypes.json"], out["rts.json"])
     print("done")
 
 
