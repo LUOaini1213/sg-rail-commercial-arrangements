@@ -18,7 +18,7 @@ three steps:
    Bahru-Singapore Rapid Transit System (RTS) Link, with a quoted passage and a link for each claim;
 2. a **stylised model** of four contract archetypes for one line, with a Monte Carlo simulation of who ends up
    bearing which risk;
-3. **scenario arithmetic** for the RTS Link, built only on published capacity, ridership and checkpoint figures.
+3. **scenario arithmetic** for the RTS Link, built on published capacity, ridership and checkpoint figures.
 
 Readers short of time: [one-page summary](docs/one_page_summary.md), then the [policy brief](docs/policy_brief.md).
 
@@ -31,10 +31,10 @@ and {{archetypes.json:n_sims|int}} simulated paths. They describe the archetypes
   {{provenance.json:facts.n_verified|int}} VERIFIED against a primary source and
   {{provenance.json:facts.n_unverified|int}} UNVERIFIED. {{provenance.json:facts.n_conflicts|int}} rows record a
   conflict or a superseded statement. See [docs/fact_base.md](docs/fact_base.md).
-- **Latest dated statements found** (sources accessed {{fact_check.json:checked_on|str}}): RTS Link passenger
-  service is expected in {{fact:F72}}, subject to safety certification and regulatory approval (F72); no RTS
-  fare had been published (F66, F74); the Cross Island Line operating contract was {{fact:F25}} in November 2024
-  and no later award was found (F25, F34).
+- **Latest dated statements found** (VERIFIED quotes last re-checked {{fact_check.json:checked_on|str}}): RTS Link passenger
+  service is expected in {{fact:F72}}, subject to safety certification and regulatory approval (F72); the press
+  reported the operator's one-way fares in December 2026 as {{fact:F82}} (F82, UNVERIFIED: no official page was
+  found); the Cross Island Line operating contract was {{fact:F25}} in November 2024 and no later award was found (F25, F34).
 - **Same margin on the expected path, very different spread.** Each archetype is priced to give the operator a
   {{archetypes.json:params.target_margin|pct0}} margin on a path without shocks. Across the simulations the operator
   loses money over the whole term (present value below zero) in {{archetypes.json:metrics.A.p_loss_cumulative|pct0}} of runs under a
@@ -49,6 +49,11 @@ and {{archetypes.json:n_sims|int}} simulated paths. They describe the archetypes
   Priced instead to the same {{archetypes.json:params.target_margin|pct0}} mean margin, the loss probabilities are
   {{archetypes.json:same_mean_margin.A.p_loss_cumulative|pct0}}, {{archetypes.json:same_mean_margin.B.p_loss_cumulative|pct0}}
   and {{archetypes.json:same_mean_margin.C.p_loss_cumulative|pct0}}: A stays far riskier, but C falls below B.
+- **Most of the gap between A and B is the assumed pandemic.** The model gives a pandemic-like ridership fall a
+  {{archetypes.json:params.pandemic_prob|pct0}} chance of starting each year, which is the author's assumption. With it switched off and
+  prices unchanged, the loss probabilities are {{archetypes.json:no_pandemic.A.p_loss_cumulative|pct0}} under A,
+  {{archetypes.json:no_pandemic.B.p_loss_cumulative|pct0}} under B, {{archetypes.json:no_pandemic.C.p_loss_cumulative|pct0}} under C
+  and {{archetypes.json:no_pandemic.D.p_loss_cumulative|pct0}} under D.
 - **Ridership risk goes where the fare box goes.** A fall in ridership of one tenth costs the operator all of the
   lost surplus under A, none under B and {{archetypes.json:headline.ridership_share_C|pct0}} under C
   with the illustrative bands.
@@ -69,14 +74,16 @@ and {{archetypes.json:n_sims|int}} simulated paths. They describe the archetypes
   is S${{rts.json:reference_revenue_m|.0f}}m a year. Against an illustrative yearly cost of
   S${{rts.json:inputs.reference_cost_m|.0f}}m, break-even needs about
   {{rts.json:break_even.1.by_fare.1.daily_trips|int}} trips a day
-  ({{rts.json:break_even.1.by_fare.1.share_of_opening_estimate|pct0}} of the opening estimate). The operator's
+  ({{rts.json:break_even.1.by_fare.1.share_of_opening_estimate|pct0}} of the opening estimate). The fares
+  reported in December 2026 (F82) average S${{rts.json:reported_fares.average_sgd|.2f}} with equal trips each way, which gives S${{rts.json:reported_fares.revenue_sgd_m|.0f}}m a year and a
+  break-even of {{rts.json:reported_fares.break_even_daily_trips|int}} trips ({{rts.json:reported_fares.break_even_share_of_opening_estimate|pct0}}). The operator's
   real costs are not public, so this is a way of framing the question and not a finding about viability.
 - **Inconvenient results.** The stylised line covers its operating cost from fares
   ({{archetypes.json:sanity.model_fare_to_opex|.2f}}), while the two published loss-making years used as a
   check show {{archetypes.json:sanity.dtl_fy2017_fare_to_opex|.2f}} and
   {{archetypes.json:sanity.smrt_trains_fy2018_fare_to_opex|.2f}}; the model is healthier than that history. The
-  high loss probabilities under A and D come from a thin margin meeting assumed volatilities and a pandemic tail
-  that the pricing leaves out; they are a property of the assumptions, not evidence about any operator.
+  high loss probabilities under A and D come mostly from an assumed pandemic tail that the pricing leaves out, on
+  top of a thin margin and assumed volatilities; they are a property of the assumptions, not evidence about any operator.
 
 ## What the public record says
 
@@ -193,8 +200,9 @@ an estimated {{rts.json:inputs.opening_estimate|int}} passengers a day on openin
 {{rts.json:inputs.hours|int}}-hour day and a peaked load profile the line could carry about
 {{rts.json:ceiling.peaked_profile|int}} trips a day.
 
-Fares had not been announced when the sources were checked. The fare levels below are illustrative. For
-reference, the shuttle train costs RM{{rts.json:inputs.shuttle_fare_myr|.0f}} from Johor Bahru (about
+The fare levels below are illustrative and were chosen before any fare was known. On the fares reported in
+December 2026, S${{rts.json:reported_fares.fare_sgd|.0f}} from Woodlands North and RM{{rts.json:reported_fares.fare_myr|.0f}} from Bukit Chagar (F82, UNVERIFIED), the average is
+S${{rts.json:reported_fares.average_sgd|.2f}} a trip if as many people travel each way, close to the S${{rts.json:revenue.0.by_fare.2.fare_sgd|.0f}} column. For reference, the shuttle train costs RM{{rts.json:inputs.shuttle_fare_myr|.0f}} from Johor Bahru (about
 S${{rts.json:shuttle_fare_myr_in_sgd|.2f}}) and S${{rts.json:inputs.shuttle_fare_sgd|.0f}} from Woodlands for
 non-Malaysians (F80); a press-reported indicative range for the RTS Link of S${{rts.json:inputs.press_range_low|.0f}}
 to S${{rts.json:inputs.press_range_high|.0f}} is UNVERIFIED (F75).
@@ -211,13 +219,14 @@ Break-even trips a day against illustrative cost bands (share of the opening est
 
 **Exchange rate.** Since {{rts.json:fx.first_date|str}} the ringgit has ranged from
 {{rts.json:fx.min|.2f}} to {{rts.json:fx.max|.2f}} per Singapore dollar, with annualised volatility of
-{{rts.json:fx.annual_volatility|pct1}} (ECB reference rates, cross rate derived). If half of tickets were priced
+{{rts.json:fx.annual_volatility|pct1}} (ECB reference rates, cross rate derived). If half of revenue were priced
 in ringgit at a rate fixed at launch, at the opening estimate and a S${{rts.json:inputs.reference_fare|.0f}} fare:
 
 {{table:rts_fx}}
 
-Costs in the same currency mix as revenue offset most of the exposure. How tickets will be priced in each
-currency is not public; the half-and-half split is a placeholder.
+Costs in the same currency mix as revenue offset most of the exposure. The half-and-half split of
+revenue is a placeholder. On the reported fares (F82), ringgit tickets would be half of trips but only
+{{rts.json:reported_fares.myr_share_of_revenue|pct0}} of revenue, so the effect on revenue would be about half of that shown.
 
 ![Ringgit per Singapore dollar](figures/myr_per_sgd.png)
 

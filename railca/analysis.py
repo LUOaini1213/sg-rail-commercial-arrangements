@@ -226,6 +226,8 @@ def run(p: dict, n: int = 20000, seed: int = 20261123) -> dict:
     m = metrics(p, payoffs(p, drv, terms))
     mean_terms = match_mean_margin(p, drv, terms)
     mean_m = metrics(p, payoffs(p, drv, mean_terms))
+    # same prices and the same random draws, with the assumed pandemic switched off
+    calm = metrics(p, payoffs(p, paths.simulate(dict(p, pandemic_prob=0.0), n, seed), terms))
     long_terms = calibrate(p, 30)
     long_res = payoffs(p, paths.simulate(p, n, seed + 1, 30), long_terms)
     long_m = metrics(p, long_res)["D"]
@@ -244,6 +246,7 @@ def run(p: dict, n: int = 20000, seed: int = 20261123) -> dict:
         "metrics": m,
         "same_mean_margin": {k: {"term": float(mean_terms[k]), **{x: mean_m[k][x] for x in (
             "margin_mean", "margin_p5", "p_loss_cumulative", "authority_npv_sd")}} for k in ARCHETYPES},
+        "no_pandemic": {k: {x: calm[k][x] for x in ("margin_mean", "margin_p5", "p_loss_cumulative")} for k in ARCHETYPES},
         "concession_30_years": {**long_m, "years": 30, "fixed_payment_m": float(long_terms["D"]),
                                 "p_at_least_one_pandemic": float(1.0 - (1.0 - p["pandemic_prob"]) ** 29)},
         "risk_allocation": risk_allocation(p, terms),

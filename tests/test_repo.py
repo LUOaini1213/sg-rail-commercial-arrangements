@@ -1,5 +1,6 @@
 """Workbook-versus-Python comparison, fact-base integrity, and repository hygiene."""
 import csv
+import html
 import json
 import re
 import subprocess
@@ -125,13 +126,46 @@ def test_fact_counts_and_conflicts():
 
 def test_verify_facts_never_replaces_the_record_after_a_failed_or_cached_run(tmp_path, monkeypatch):
     from scripts import verify_facts as vf
+    committed = vf.MANIFEST.read_bytes()
     monkeypatch.setattr(vf, "MANIFEST", tmp_path / "manifest.csv")
     monkeypatch.setattr(vf, "OUT", tmp_path / "fact_check.json")
     monkeypatch.setattr(vf, "fetch", lambda url, cache, refresh: tmp_path / "missing")
+    vf.MANIFEST.write_bytes(committed)
     for extra in ([], ["--record"], ["--cached", "--record"]):
         monkeypatch.setattr(sys, "argv", ["verify_facts.py", "--cache", str(tmp_path / "c"), *extra])
         assert vf.main() == 1
-    assert not vf.MANIFEST.exists() and not vf.OUT.exists()
+    assert vf.MANIFEST.read_bytes() == committed and not vf.OUT.exists()
+
+
+def test_verify_facts_records_a_good_run_and_keeps_the_old_row_of_a_page_that_no_longer_opens(tmp_path, monkeypatch):
+    from scripts import verify_facts as vf
+    with vf.MANIFEST.open(encoding="utf-8", newline="") as fh:
+        old = {r["url"]: r for r in csv.DictReader(fh)}
+    verified = {r["source_url"] for r in FACTS if r["status"] == "VERIFIED"}
+    gone = next(r["source_url"] for r in FACTS if r["source_url"] not in verified)
+
+    def fetch(url, cache, refresh):
+        page = tmp_path / vf.cache_name(url)
+        if url != gone:
+            page.write_text("\n".join(html.escape(r["quote"]) for r in FACTS if r["source_url"] == url) or "x", encoding="utf-8")
+        return page
+
+    monkeypatch.setattr(vf, "fetch", fetch)
+    monkeypatch.setattr(vf, "OUT", tmp_path / "fact_check.json")
+    monkeypatch.setattr(vf, "MANIFEST", tmp_path / "manifest.csv")
+    vf.MANIFEST.write_text("url,publisher,bytes,sha256,accessed\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["verify_facts.py", "--cache", str(tmp_path / "c"), "--record"])
+    assert vf.main() == 1 and not vf.OUT.exists()              # no earlier row to keep: refuse
+    with vf.MANIFEST.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(old[gone]))
+        w.writeheader()
+        w.writerow(old[gone])
+    assert vf.main() == 0
+    with vf.MANIFEST.open(encoding="utf-8", newline="") as fh:
+        new = {r["url"]: r for r in csv.DictReader(fh)}
+    today = json.loads(vf.OUT.read_text(encoding="utf-8"))["checked_on"]
+    assert set(new) == {r["source_url"] for r in FACTS} and new[gone] == old[gone]
+    assert all(r["accessed"] == today for u, r in new.items() if u != gone)
 
 
 def test_manifest_covers_every_source():
@@ -162,6 +196,8 @@ def test_model_anchors_agree_with_the_fact_base():
     assert "10,000" in f["F62"]["quote"] and rts.CAPACITY_PPHPD == 10_000
     assert "40,000" in f["F69"]["quote"] and "300,000" in f["F77"]["quote"] and "30-year" in f["F64"]["quote"]
     assert "RM5" in f["F80"]["quote"] and "SGD5" in f["F80"]["quote"]
+    assert f["F82"]["status"] == "UNVERIFIED" and "RM9 from JB, S$9 from Singapore" in f["F82"]["quote"]
+    assert rts.REPORTED_FARE_SGD == rts.REPORTED_FARE_MYR == 9.0
     assert f["F75"]["status"] == "UNVERIFIED" and "S$5 to S$7" in f["F75"]["quote"]
 
 

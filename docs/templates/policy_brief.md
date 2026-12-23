@@ -41,7 +41,7 @@ It does not recommend one.
 A stylised line, sized on one existing line's 2025 ridership (F52), was simulated {{archetypes.json:n_sims|int}}
 times over {{archetypes.json:years|int}} years. Each option was priced to give the operator the same
 {{archetypes.json:params.target_margin|pct0}} margin on a path without shocks. That path leaves out pandemics, so mean
-margins differ; one row re-prices all four to the same mean margin, and there C falls below B.
+margins differ; one row re-prices all four to the same mean, and there C falls below B.
 
 | | A | B | C | D |
 |---|---:|---:|---:|---:|
@@ -49,6 +49,7 @@ margins differ; one row re-prices all four to the same mean margin, and there C 
 | Operator margin, fifth percentile | {{archetypes.json:metrics.A.margin_p5|pct1}} | {{archetypes.json:metrics.B.margin_p5|pct1}} | {{archetypes.json:metrics.C.margin_p5|pct1}} | {{archetypes.json:metrics.D.margin_p5|pct1}} |
 | Operator margin, ninety-fifth percentile | {{archetypes.json:metrics.A.margin_p95|pct1}} | {{archetypes.json:metrics.B.margin_p95|pct1}} | {{archetypes.json:metrics.C.margin_p95|pct1}} | {{archetypes.json:metrics.D.margin_p95|pct1}} |
 | Operator loses money over the term | {{archetypes.json:metrics.A.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.B.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.C.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.D.p_loss_cumulative|pct0}} |
+| The same, without the assumed pandemic | {{archetypes.json:no_pandemic.A.p_loss_cumulative|pct0}} | {{archetypes.json:no_pandemic.B.p_loss_cumulative|pct0}} | {{archetypes.json:no_pandemic.C.p_loss_cumulative|pct0}} | {{archetypes.json:no_pandemic.D.p_loss_cumulative|pct0}} |
 | The same, priced to equal mean margin | {{archetypes.json:same_mean_margin.A.p_loss_cumulative|pct0}} | {{archetypes.json:same_mean_margin.B.p_loss_cumulative|pct0}} | {{archetypes.json:same_mean_margin.C.p_loss_cumulative|pct0}} | {{archetypes.json:same_mean_margin.D.p_loss_cumulative|pct0}} |
 | Authority's present value, standard deviation (S$m) | {{archetypes.json:metrics.A.authority_npv_sd|.0f}} | {{archetypes.json:metrics.B.authority_npv_sd|.0f}} | {{archetypes.json:metrics.C.authority_npv_sd|.0f}} | {{archetypes.json:metrics.D.authority_npv_sd|.0f}} |
 | Operator keeps, per extra dollar from ridership over the term | {{archetypes.json:incentive_over_term.A.whole_term|.2f}} | {{archetypes.json:incentive_over_term.B.whole_term|.2f}} | {{archetypes.json:incentive_over_term.C.whole_term|.2f}} | {{archetypes.json:incentive_over_term.D.whole_term|.2f}} |
@@ -83,12 +84,13 @@ an {{procurement.json:years|int}}-year term from {{procurement.json:aggressive_b
 one tender (F24), is one protection; testing a bid against cost scenarios is another.
 
 **RTS Link.** The published opening estimate of {{rts.json:inputs.opening_estimate|int}} passengers a day (F69) is
-{{rts.json:opening_share_of_woodlands|pct0}} of Woodlands Checkpoint's daily volume (F77). No fare had been
-announced when sources were checked (F66). At an illustrative S${{rts.json:inputs.reference_fare|.0f}}, yearly
+{{rts.json:opening_share_of_woodlands|pct0}} of Woodlands Checkpoint's daily volume (F77). The press reported
+one-way fares of {{fact:F82}} in December 2026 (F82, UNVERIFIED). At an illustrative S${{rts.json:inputs.reference_fare|.0f}}, yearly
 revenue would be S${{rts.json:reference_revenue_m|.0f}}m; against an illustrative yearly cost of
 S${{rts.json:inputs.reference_cost_m|.0f}}m break-even needs
-{{rts.json:break_even.1.by_fare.1.daily_trips|int}} trips a day. The operator's costs are not public, so this
-frames the question and does not answer it. If half of tickets were priced in ringgit, the range of exchange
+{{rts.json:break_even.1.by_fare.1.daily_trips|int}} trips a day. The reported fares average S${{rts.json:reported_fares.average_sgd|.2f}}, giving
+S${{rts.json:reported_fares.revenue_sgd_m|.0f}}m and {{rts.json:reported_fares.break_even_daily_trips|int}} trips. The operator's costs are not public, so this
+frames the question and does not answer it. If half of revenue were priced in ringgit, the range of exchange
 rates since 2015 would move revenue between {{rts.json:fx_sensitivity.2.revenue_factor|pct0}} and
 {{rts.json:fx_sensitivity.0.revenue_factor|pct0}} of the launch level; costs in the same currency mix offset most
 of that.

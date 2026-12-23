@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from railca import factbase
 
-# --- REAL anchors (checked against data/facts.csv by tests/test_facts.py) -------------------------
+# --- REAL anchors (checked against data/facts.csv by tests/test_repo.py) -------------------------
 MRT_DAILY_K = {2019: 3384, 2020: 2023, 2021: 2100, 2022: 2745, 2023: 3243, 2025: 3490}   # F50, F51
 LRT_DAILY_K_2025 = 209                                                                  # F51
 DTL_DAILY_2025 = 470_000                                                                # F52
@@ -98,6 +98,7 @@ PROVENANCE = [
     ("Jurong Region Line bids", "REAL", "about S$750m over 11 years; 8% gap", "LTA (F22, F23)", "Procurement illustration"),
     ("RTS Link capacity, opening ridership estimate, concession length", "REAL", "10,000 an hour each way; 40,000 a day; 30 years", "Joint statement, MRT Corp (F62, F64, F69)", "RTS scenarios"),
     ("Woodlands Checkpoint volume", "REAL", "about 300,000 travellers a day", "ICA (F77)", "RTS ridership shares"),
+    ("RTS Link fares as reported", "REAL", "S$9 from Singapore; RM9 from Johor Bahru", "Press report of the operator's statement (F82, UNVERIFIED)", "RTS revenue at the reported fares"),
     ("Shuttle Tebrau fares", "REAL", "RM5; SGD5", "KTMB (F80)", "RTS fare benchmarks"),
     ("Euro reference rates for SGD and MYR", "REAL", "daily, 2015 onwards", "ECB statistics, reuse permitted with attribution (F81)", "Exchange-rate sensitivity"),
     ("Average fare per boarding", "DERIVED", "computed", "PT Fund contribution / 30% / 7.0% / rail boardings (F45, F42, F51)", "Fare revenue of the stylised line"),
@@ -111,7 +112,7 @@ PROVENANCE = [
     ("Cap on yearly fare increase", "ASSUMPTION", "5%", "Author, anchored on F42 and F46", "Fare-adjustment lag"),
     ("Discount rate, target margin", "ASSUMPTION", "4%; 5%", "Author", "Calibration and present values"),
     ("Value of travel time, minutes saved", "ASSUMPTION", "S$15 an hour; 20 to 60 minutes", "Author", "RTS time savings (kept apart from the financial case)"),
-    ("RTS operating hours and peak profile", "ASSUMPTION", "18 hours; 4 peak hours", "Author; hours are not yet announced (F76)", "Capacity ceiling"),
+    ("RTS operating hours and peak profile", "ASSUMPTION", "18 hours; 4 peak hours", "Author; hours agree with a press report (F82, UNVERIFIED)", "Capacity ceiling"),
     ("Sharing bands, deadband, incentive and penalty sizes, fee indexation", "ILLUSTRATIVE", "see railca/params.py", "Not public (F04, F05, F27)", "Archetypes B and C"),
     ("Capital charge, concession payment", "ILLUSTRATIVE", "S$8m a year; solved", "Not public", "Archetype D"),
     ("RTS operator cost bands", "ILLUSTRATIVE", "S$60m, S$100m, S$140m a year", "Not public", "RTS break-even"),
@@ -125,6 +126,6 @@ def check_anchor_ids() -> None:
     """Fail loudly if a fact id used above is missing from the fact base."""
     facts = factbase.by_id()
     for fid in ("F22", "F23", "F38", "F39", "F40", "F41", "F42", "F45", "F46", "F50", "F51", "F52", "F53",
-                "F54", "F55", "F62", "F64", "F69", "F75", "F76", "F77", "F80", "F81"):
+                "F54", "F55", "F62", "F64", "F69", "F75", "F76", "F77", "F80", "F81", "F82"):
         if fid not in facts:
             raise KeyError(fid)

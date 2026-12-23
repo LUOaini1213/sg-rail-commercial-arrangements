@@ -41,7 +41,7 @@ It does not recommend one.
 A stylised line, sized on one existing line's 2025 ridership (F52), was simulated 20,000
 times over 15 years. Each option was priced to give the operator the same
 5% margin on a path without shocks. That path leaves out pandemics, so mean
-margins differ; one row re-prices all four to the same mean margin, and there C falls below B.
+margins differ; one row re-prices all four to the same mean, and there C falls below B.
 
 | | A | B | C | D |
 |---|---:|---:|---:|---:|
@@ -49,6 +49,7 @@ margins differ; one row re-prices all four to the same mean margin, and there C 
 | Operator margin, fifth percentile | -4.2% | 0.7% | 0.8% | -4.3% |
 | Operator margin, ninety-fifth percentile | 7.8% | 7.4% | 5.7% | 7.8% |
 | Operator loses money over the term | 24% | 3% | 5% | 23% |
+| The same, without the assumed pandemic | 3% | 3% | 1% | 3% |
 | The same, priced to equal mean margin | 18% | 3% | 2% | 15% |
 | Authority's present value, standard deviation (S$m) | 21 | 85 | 57 | 4 |
 | Operator keeps, per extra dollar from ridership over the term | 1.00 | 0.00 | 0.45 | 1.00 |
@@ -83,12 +84,13 @@ an 11-year term from 2% to
 one tender (F24), is one protection; testing a bid against cost scenarios is another.
 
 **RTS Link.** The published opening estimate of 40,000 passengers a day (F69) is
-13% of Woodlands Checkpoint's daily volume (F77). No fare had been
-announced when sources were checked (F66). At an illustrative S$5, yearly
+13% of Woodlands Checkpoint's daily volume (F77). The press reported
+one-way fares of RM9 / S$9 in December 2026 (F82, UNVERIFIED). At an illustrative S$5, yearly
 revenue would be S$73m; against an illustrative yearly cost of
 S$100m break-even needs
-54,795 trips a day. The operator's costs are not public, so this
-frames the question and does not answer it. If half of tickets were priced in ringgit, the range of exchange
+54,795 trips a day. The reported fares average S$5.91, giving
+S$86m and 46,359 trips. The operator's costs are not public, so this
+frames the question and does not answer it. If half of revenue were priced in ringgit, the range of exchange
 rates since 2015 would move revenue between 96% and
 106% of the launch level; costs in the same currency mix offset most
 of that.
@@ -116,4 +118,4 @@ of that.
 ## Sources and method
 
 Facts: [fact_base.md](fact_base.md) (76 verified against primary sources,
-5 unverified). Model, tests and workbook: repository README.
+6 unverified). Model, tests and workbook: repository README.

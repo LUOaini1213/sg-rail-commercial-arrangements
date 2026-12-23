@@ -13,7 +13,7 @@ changes for a long cross-border concession where the operator sets the fare?
 licence charge, with shortfall and profit sharing in its second version (F02, F04, F05). New lines have been let
 on a service fee, with the Government keeping fare revenue (F17, F22, F26). The Cross Island Line operating
 contract was not awarded in November 2024 (F25). The RTS Link has a 30-year first concession, operator-set
-fares and service expected in February 2027 (F64, F66, F72); no fare had been announced when sources were checked.
+fares, reported by the press as RM9 / S$9 (F66; F82, UNVERIFIED), and service expected in February 2027 (F64, F72).
 
 **What the stylised model shows** (20,000 simulations, 15
 years, every option priced to a 5% margin on a path without shocks):
@@ -27,8 +27,10 @@ years, every option priced to a 5% margin on a path without shocks):
 
 - Risk moves; it is not removed. The more the operator is protected, the more the authority's budget varies and
   the less the operator gains from growing ridership.
-- The order of B and C depends on pricing: at the same mean margin, losses are
+- At the same mean margin B and C change places:
   3% and 2%.
+- Most of the gap between A and B is the assumed pandemic. Without it, losses are
+  3% under A and 3% under B.
 - A cap on yearly fare increases is a risk-allocation choice: covered by subsidy it falls on the authority
   (about S$222m in the model), uncovered on the operator.
 - A long term raises tail exposure: over 30 years the assumed
@@ -38,15 +40,14 @@ years, every option priced to a 5% margin on a path without shocks):
 day (F69), is 13% of Woodlands Checkpoint volume (F77). At an
 illustrative S$5 fare that is S$73m a
 year; an illustrative S$100m yearly cost would need
-54,795 trips a day. Real costs and fares are not public.
+54,795 trips a day. The reported fares
+average S$5.91, or S$86m a year. Real costs are not public.
 
-**Trade-offs, not a recommendation.** Service fees suit new lines with unknown demand but need a strong incentive
-regime. Net-cost forms give commercial drive but expose the operator in downturns. Hybrids sit between and are
-hard to calibrate. Long concessions with operator-set fares remove fare lag but concentrate tail risk.
+**Trade-offs, not a recommendation.** Service fees suit unknown demand but need strong incentives. Net-cost forms give drive but expose the operator in downturns. Hybrids sit between. Long concessions remove fare lag but concentrate tail risk.
 
-**What would change this.** A ridership record; flexible costs; evidence on how demand responds to fares; the
-real contract terms, none of which are public.
+**What would change this.** A ridership record; flexible costs; demand response to fares; the
+real contract terms, which are not public.
 
 **Limits.** Contract terms are placeholders; costs and demand do not respond to each other; the fact base is a
-snapshot of 2026-11-23. Full detail: [policy brief](policy_brief.md),
+snapshot of 2026-12-23. Full detail: [policy brief](policy_brief.md),
 [fact base](fact_base.md), repository README.

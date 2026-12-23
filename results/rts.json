@@ -253,6 +253,15 @@
     }
   ],
   "reference_revenue_m": 73.0,
+  "reported_fares": {
+    "fare_sgd": 9.0,
+    "fare_myr": 9.0,
+    "average_sgd": 5.909859279582264,
+    "myr_share_of_revenue": 0.23856054990228454,
+    "revenue_sgd_m": 86.28394548190104,
+    "break_even_daily_trips": 46358.566215994855,
+    "break_even_share_of_opening_estimate": 1.1589641553998713
+  },
   "shuttle_fare_myr_in_sgd": 1.56651031064696,
   "fx_sensitivity": [
     {

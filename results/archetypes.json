@@ -126,6 +126,28 @@
       "authority_npv_sd": 3.218744027896551
     }
   },
+  "no_pandemic": {
+    "A": {
+      "margin_mean": 0.05123201073439552,
+      "margin_p5": 0.01779812540326197,
+      "p_loss_cumulative": 0.0298
+    },
+    "B": {
+      "margin_mean": 0.05066660128840642,
+      "margin_p5": 0.00720964086961842,
+      "p_loss_cumulative": 0.0315
+    },
+    "C": {
+      "margin_mean": 0.048255365533091836,
+      "margin_p5": 0.03582412832344164,
+      "p_loss_cumulative": 0.0052
+    },
+    "D": {
+      "margin_mean": 0.05053744644149961,
+      "margin_p5": 0.014176832729756015,
+      "p_loss_cumulative": 0.0277
+    }
+  },
   "concession_30_years": {
     "name": "Long concession, operator-set fares",
     "margin_mean": 0.03227682975909131,

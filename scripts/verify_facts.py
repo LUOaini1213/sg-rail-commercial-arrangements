@@ -5,7 +5,7 @@ Downloads every page again (--cached reuses pages already in the cache directory
 is not part of the offline test suite. By default it only reports. --record also writes the page sizes
 and SHA-256 to data/sources_manifest.csv and the summary to results/fact_check.json, dated today; it
 refuses if a VERIFIED quote is missing or --cached is given, so a failed or offline run cannot replace
-the committed record. Source pages are copyrighted and are NOT committed.
+the committed record. A page behind UNVERIFIED facts only that no longer opens keeps its old row and date. Source pages are copyrighted and are NOT committed.
 A quote "matches" when it appears in the page text after whitespace and typographic normalisation.
 """
 from __future__ import annotations
@@ -99,7 +99,12 @@ def main() -> int:
     }
     print(json.dumps(summary, indent=2))
     if "--record" in args:
-        if bad or "--cached" in args or any(m["bytes"] == 0 for m in manifest.values()):
+        with MANIFEST.open(encoding="utf-8", newline="") as fh:
+            old = {m["url"]: m for m in csv.DictReader(fh)}
+        for url in [u for u, m in manifest.items() if m["bytes"] == 0]:
+            print("did not open:", url)
+            manifest[url] = old.get(url, manifest[url])
+        if bad or "--cached" in args or any(int(m["bytes"]) == 0 for m in manifest.values()):
             print("not recorded: a quote or a page is missing, or --cached was given")
             return 1
         with MANIFEST.open("w", encoding="utf-8", newline="") as fh:

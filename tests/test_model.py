@@ -273,6 +273,11 @@ def test_run_small():
     same = out["same_mean_margin"]
     assert all(same[k]["margin_mean"] == pytest.approx(0.05, abs=1e-9) for k in analysis.ARCHETYPES)
     assert same["C"]["p_loss_cumulative"] < same["B"]["p_loss_cumulative"] < same["A"]["p_loss_cumulative"]
+    calm = out["no_pandemic"]                                  # the A and D losses are mostly the assumed pandemic
+    assert calm["B"]["p_loss_cumulative"] == m["B"]["p_loss_cumulative"]   # B carries no ridership risk
+    for k in ("A", "D"):
+        assert calm[k]["p_loss_cumulative"] < 0.3 * m[k]["p_loss_cumulative"]
+    assert calm["C"]["p_loss_cumulative"] < calm["A"]["p_loss_cumulative"]
     assert out["base_year"]["fare_to_opex"] == pytest.approx(P["fare"] * P["trips_m"] / 135.0)
 
 
@@ -306,6 +311,14 @@ def test_rts_exchange_rate_functions():
     assert rts.fx_revenue_factor(1.6, 3.2, 1.0) == pytest.approx(2.0)
     assert rts.fx_margin_m(100.0, 80.0, 4.0, 3.2, 0.5, 0.5) == pytest.approx(18.0)
     assert rts.fx_margin_m(100.0, 80.0, 4.0, 3.2, 0.5, 0.0) == pytest.approx(10.0)
+
+
+def test_rts_reported_fares():
+    r = rts.reported_fares(3.0, 9.0, 9.0)                      # S$9 one way, RM9 = S$3 the other way
+    assert r["average_sgd"] == pytest.approx(6.0) and r["myr_share_of_revenue"] == pytest.approx(0.25)
+    assert r["revenue_sgd_m"] == pytest.approx(40_000 * 365 * 6 / 1e6)
+    assert r["break_even_daily_trips"] == pytest.approx(100e6 / (365 * 6))
+    assert r["break_even_share_of_opening_estimate"] == pytest.approx(100e6 / (365 * 6) / 40_000)
 
 
 def test_rts_fx_statistics():

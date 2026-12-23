@@ -18,7 +18,7 @@ three steps:
    Bahru-Singapore Rapid Transit System (RTS) Link, with a quoted passage and a link for each claim;
 2. a **stylised model** of four contract archetypes for one line, with a Monte Carlo simulation of who ends up
    bearing which risk;
-3. **scenario arithmetic** for the RTS Link, built only on published capacity, ridership and checkpoint figures.
+3. **scenario arithmetic** for the RTS Link, built on published capacity, ridership and checkpoint figures.
 
 Readers short of time: [one-page summary](docs/one_page_summary.md), then the [policy brief](docs/policy_brief.md).
 
@@ -27,14 +27,14 @@ Readers short of time: [one-page summary](docs/one_page_summary.md), then the [p
 All money is in Singapore dollars. Model results are for a stylised line over 15 years
 and 20,000 simulated paths. They describe the archetypes, not any real operator.
 
-- **Fact base.** 81 facts from 39 sources;
+- **Fact base.** 82 facts from 40 sources;
   76 VERIFIED against a primary source and
-  5 UNVERIFIED. 6 rows record a
+  6 UNVERIFIED. 6 rows record a
   conflict or a superseded statement. See [docs/fact_base.md](docs/fact_base.md).
-- **Latest dated statements found** (sources accessed 2026-11-23): RTS Link passenger
-  service is expected in February 2027, subject to safety certification and regulatory approval (F72); no RTS
-  fare had been published (F66, F74); the Cross Island Line operating contract was not awarded in November 2024
-  and no later award was found (F25, F34).
+- **Latest dated statements found** (VERIFIED quotes last re-checked 2026-12-23): RTS Link passenger
+  service is expected in February 2027, subject to safety certification and regulatory approval (F72); the press
+  reported the operator's one-way fares in December 2026 as RM9 / S$9 (F82, UNVERIFIED: no official page was
+  found); the Cross Island Line operating contract was not awarded in November 2024 and no later award was found (F25, F34).
 - **Same margin on the expected path, very different spread.** Each archetype is priced to give the operator a
   5% margin on a path without shocks. Across the simulations the operator
   loses money over the whole term (present value below zero) in 24% of runs under a
@@ -49,6 +49,11 @@ and 20,000 simulated paths. They describe the archetypes, not any real operator.
   Priced instead to the same 5% mean margin, the loss probabilities are
   18%, 3%
   and 2%: A stays far riskier, but C falls below B.
+- **Most of the gap between A and B is the assumed pandemic.** The model gives a pandemic-like ridership fall a
+  2% chance of starting each year, which is the author's assumption. With it switched off and
+  prices unchanged, the loss probabilities are 3% under A,
+  3% under B, 1% under C
+  and 3% under D.
 - **Ridership risk goes where the fare box goes.** A fall in ridership of one tenth costs the operator all of the
   lost surplus under A, none under B and 47% under C
   with the illustrative bands.
@@ -69,14 +74,16 @@ and 20,000 simulated paths. They describe the archetypes, not any real operator.
   is S$73m a year. Against an illustrative yearly cost of
   S$100m, break-even needs about
   54,795 trips a day
-  (137% of the opening estimate). The operator's
+  (137% of the opening estimate). The fares
+  reported in December 2026 (F82) average S$5.91 with equal trips each way, which gives S$86m a year and a
+  break-even of 46,359 trips (116%). The operator's
   real costs are not public, so this is a way of framing the question and not a finding about viability.
 - **Inconvenient results.** The stylised line covers its operating cost from fares
   (1.07), while the two published loss-making years used as a
   check show 0.52 and
   0.73; the model is healthier than that history. The
-  high loss probabilities under A and D come from a thin margin meeting assumed volatilities and a pandemic tail
-  that the pricing leaves out; they are a property of the assumptions, not evidence about any operator.
+  high loss probabilities under A and D come mostly from an assumed pandemic tail that the pricing leaves out, on
+  top of a thin margin and assumed volatilities; they are a property of the assumptions, not evidence about any operator.
 
 ## What the public record says
 
@@ -237,8 +244,9 @@ an estimated 40,000 passengers a day on opening (F69), about
 18-hour day and a peaked load profile the line could carry about
 150,000 trips a day.
 
-Fares had not been announced when the sources were checked. The fare levels below are illustrative. For
-reference, the shuttle train costs RM5 from Johor Bahru (about
+The fare levels below are illustrative and were chosen before any fare was known. On the fares reported in
+December 2026, S$9 from Woodlands North and RM9 from Bukit Chagar (F82, UNVERIFIED), the average is
+S$5.91 a trip if as many people travel each way, close to the S$6 column. For reference, the shuttle train costs RM5 from Johor Bahru (about
 S$1.57) and S$5 from Woodlands for
 non-Malaysians (F80); a press-reported indicative range for the RTS Link of S$5
 to S$7 is UNVERIFIED (F75).
@@ -264,7 +272,7 @@ Break-even trips a day against illustrative cost bands (share of the opening est
 
 **Exchange rate.** Since 2015-01-02 the ringgit has ranged from
 2.62 to 3.57 per Singapore dollar, with annualised volatility of
-5.0% (ECB reference rates, cross rate derived). If half of tickets were priced
+5.0% (ECB reference rates, cross rate derived). If half of revenue were priced
 in ringgit at a rate fixed at launch, at the opening estimate and a S$5 fare:
 
 | Exchange rate case | Ringgit per S$ | Revenue in S$m | Margin, costs half in ringgit (S$m) | Margin, costs all in S$ (S$m) |
@@ -273,8 +281,9 @@ in ringgit at a rate fixed at launch, at the opening estimate and a S$5 fare:
 | Latest | 3.19 | 73.0 | -27.0 | -27.0 |
 | Ringgit weak (95th percentile since 2015) | 3.48 | 70.0 | -25.9 | -30.0 |
 
-Costs in the same currency mix as revenue offset most of the exposure. How tickets will be priced in each
-currency is not public; the half-and-half split is a placeholder.
+Costs in the same currency mix as revenue offset most of the exposure. The half-and-half split of
+revenue is a placeholder. On the reported fares (F82), ringgit tickets would be half of trips but only
+24% of revenue, so the effect on revenue would be about half of that shown.
 
 ![Ringgit per Singapore dollar](figures/myr_per_sgd.png)
 
@@ -298,7 +307,7 @@ These are benefits to travellers, not operator revenue, and the minutes saved ar
   include the Thomson-East Coast Line, whose fares go to the Government, so it may be slightly low.
 - Operator financials used for the check are old (2017 and 2018) or cover bus and rail together.
 - "None found" rows (F34, F37) are absence of evidence on one date.
-- The fact base is a snapshot on 2026-11-23. The RTS Link opening and fares are moving
+- The fact base is a snapshot on 2026-12-23. The RTS Link opening and fares are moving
   targets; re-run `scripts/verify_facts.py` and re-read the sources before quoting them.
 
 ## What this repository does not show
@@ -309,7 +318,7 @@ These are benefits to travellers, not operator revenue, and the minutes saved ar
 
 ## Provenance
 
-29 inputs: 11 REAL, 4
+30 inputs: 12 REAL, 4
 DERIVED, 8 ASSUMPTION, 5 ILLUSTRATIVE,
 1 SYNTHETIC.
 
@@ -324,6 +333,7 @@ DERIVED, 8 ASSUMPTION, 5 ILLUSTRATIVE,
 | Jurong Region Line bids | **REAL** | about S$750m over 11 years; 8% gap | LTA (F22, F23) | Procurement illustration |
 | RTS Link capacity, opening ridership estimate, concession length | **REAL** | 10,000 an hour each way; 40,000 a day; 30 years | Joint statement, MRT Corp (F62, F64, F69) | RTS scenarios |
 | Woodlands Checkpoint volume | **REAL** | about 300,000 travellers a day | ICA (F77) | RTS ridership shares |
+| RTS Link fares as reported | **REAL** | S$9 from Singapore; RM9 from Johor Bahru | Press report of the operator's statement (F82, UNVERIFIED) | RTS revenue at the reported fares |
 | Shuttle Tebrau fares | **REAL** | RM5; SGD5 | KTMB (F80) | RTS fare benchmarks |
 | Euro reference rates for SGD and MYR | **REAL** | daily, 2015 onwards | ECB statistics, reuse permitted with attribution (F81) | Exchange-rate sensitivity |
 | Average fare per boarding | **DERIVED** | computed | PT Fund contribution / 30% / 7.0% / rail boardings (F45, F42, F51) | Fare revenue of the stylised line |
@@ -337,7 +347,7 @@ DERIVED, 8 ASSUMPTION, 5 ILLUSTRATIVE,
 | Cap on yearly fare increase | **ASSUMPTION** | 5% | Author, anchored on F42 and F46 | Fare-adjustment lag |
 | Discount rate, target margin | **ASSUMPTION** | 4%; 5% | Author | Calibration and present values |
 | Value of travel time, minutes saved | **ASSUMPTION** | S$15 an hour; 20 to 60 minutes | Author | RTS time savings (kept apart from the financial case) |
-| RTS operating hours and peak profile | **ASSUMPTION** | 18 hours; 4 peak hours | Author; hours are not yet announced (F76) | Capacity ceiling |
+| RTS operating hours and peak profile | **ASSUMPTION** | 18 hours; 4 peak hours | Author; hours agree with a press report (F82, UNVERIFIED) | Capacity ceiling |
 | Sharing bands, deadband, incentive and penalty sizes, fee indexation | **ILLUSTRATIVE** | see railca/params.py | Not public (F04, F05, F27) | Archetypes B and C |
 | Capital charge, concession payment | **ILLUSTRATIVE** | S$8m a year; solved | Not public | Archetype D |
 | RTS operator cost bands | **ILLUSTRATIVE** | S$60m, S$100m, S$140m a year | Not public | RTS break-even |
@@ -356,7 +366,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # or .venv/bin/python
 python scripts/run_all.py            # results/*.json, the workbook, figures (offline)
 python scripts/build_docs.py         # README and docs from templates
-python -m pytest -q                  # 75 tests, offline
+python -m pytest -q                  # 77 tests, offline
 python scripts/mutate.py --record final
 python scripts/verify_facts.py       # needs network: re-opens every source; add --record to update the record
 ```
@@ -366,7 +376,7 @@ a ridership-by-cost scenario grid as live formulas. A test evaluates
 1,052 formula cells with the `formulas` package and compares
 633 of them with the Python model.
 
-Mutation testing: 66 of 66 hand-written mutants
+Mutation testing: 68 of 68 hand-written mutants
 are killed by the test suite (61 of 63 on the first
 run; see `results/mutation.json`).
 
