@@ -1,8 +1,8 @@
 """Scenario arithmetic for the Johor Bahru-Singapore Rapid Transit System (RTS) Link.
 
 Published inputs (capacity, opening-ridership estimate, checkpoint volume, benchmark fares) are REAL.
-Fares had not been announced when this was built, and the operator's costs are not public, so fare
-levels and cost bands are ILLUSTRATIVE. Nothing here is a forecast or a view on what fares should be.
+The fare scenarios were set before the operator's fares were reported on 22 December 2026 (F82) and stay
+ILLUSTRATIVE, like the cost bands: the operator's costs are not public. reported_fares() uses the new fares. Nothing here is a forecast or a view on what fares should be.
 """
 from __future__ import annotations
 
@@ -22,13 +22,15 @@ CONCESSION_YEARS = 30              # REAL  F64
 SHUTTLE_FARE_SGD = 5.0             # REAL  F80 (Woodlands to JB Sentral, non-Malaysian)
 SHUTTLE_FARE_MYR = 5.0             # REAL  F80 (JB Sentral to Woodlands)
 PRESS_RANGE_SGD = (5.0, 7.0)       # UNVERIFIED F75 (press report; scenario range only)
+REPORTED_FARE_SGD = 9.0            # UNVERIFIED F82 (press report of the operator's fare from Woodlands North)
+REPORTED_FARE_MYR = 9.0            # UNVERIFIED F82 (press report of the operator's fare from Bukit Chagar)
 HOURS = 18                         # ASSUMPTION
 PEAK_HOURS = 4                     # ASSUMPTION
 OFFPEAK_LOAD = 0.25                # ASSUMPTION
 SHARES = [0.10, 0.20, 0.35]        # ILLUSTRATIVE shares of Woodlands Checkpoint volume
 FARES_SGD = [4.0, 5.0, 6.0, 7.0]   # ILLUSTRATIVE
 COST_BANDS_M = [60.0, 100.0, 140.0]  # ILLUSTRATIVE yearly cost incl. financing of operating assets
-MYR_REVENUE_SHARE = 0.5            # ILLUSTRATIVE share of tickets priced in ringgit
+MYR_REVENUE_SHARE = 0.5            # ILLUSTRATIVE share of revenue priced in ringgit
 MYR_COST_SHARE = 0.5               # ILLUSTRATIVE share of costs in ringgit (the depot is in Johor Bahru)
 VALUE_OF_TIME = 15.0               # ASSUMPTION S$ per hour
 MINUTES_SAVED = [20, 40, 60]       # ASSUMPTION
@@ -88,6 +90,17 @@ def time_savings_m(daily_trips: float, minutes: float, value_per_hour: float = V
     return daily_trips * 365.0 * minutes / 60.0 * value_per_hour / 1e6
 
 
+def reported_fares(rate: float, fare_sgd: float = REPORTED_FARE_SGD, fare_myr: float = REPORTED_FARE_MYR) -> dict:
+    """The reported fares as one average in S$, assuming as many trips in each direction."""
+    average = (fare_sgd + fare_myr / rate) / 2.0
+    cost = COST_BANDS_M[1]
+    return {"fare_sgd": fare_sgd, "fare_myr": fare_myr, "average_sgd": average,
+            "myr_share_of_revenue": fare_myr / rate / (2.0 * average),
+            "revenue_sgd_m": annual_revenue_m(OPENING_ESTIMATE, average),
+            "break_even_daily_trips": break_even_daily_trips(cost, average),
+            "break_even_share_of_opening_estimate": break_even_daily_trips(cost, average) / OPENING_ESTIMATE}
+
+
 def run() -> dict:
     series = fx_series()
     fx = fx_stats(series)
@@ -127,6 +140,7 @@ def run() -> dict:
         "opening_share_of_peaked_ceiling": OPENING_ESTIMATE / ceiling["peaked_profile"],
         "ceiling": ceiling, "fx": fx, "ridership": ridership, "revenue": revenue, "break_even": breakeven,
         "reference_revenue_m": ref_rev,
+        "reported_fares": reported_fares(rate0),
         "shuttle_fare_myr_in_sgd": SHUTTLE_FARE_MYR / rate0,
         "fx_sensitivity": fx_sens, "time_savings": time_rows,
     }

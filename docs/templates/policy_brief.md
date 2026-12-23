@@ -30,7 +30,7 @@ It does not recommend one.
 
 ## Options
 
-- **A. Net-cost concession.** Operator keeps revenue, pays a fixed charge.
+- **A. Net-cost concession.** Operator keeps revenue, pays a fixed (inflation-indexed) charge.
 - **B. Gross-cost service fee.** Authority keeps revenue, pays an indexed fee with incentives and deductions.
 - **C. Hybrid.** Net-cost base; the authority shares a revenue shortfall beyond a deadband and takes a share of
   profit above set margins.
@@ -40,16 +40,19 @@ It does not recommend one.
 
 A stylised line, sized on one existing line's 2025 ridership (F52), was simulated {{archetypes.json:n_sims|int}}
 times over {{archetypes.json:years|int}} years. Each option was priced to give the operator the same
-{{archetypes.json:params.target_margin|pct0}} margin on the expected path, so differences come from risk and not
-from price.
+{{archetypes.json:params.target_margin|pct0}} margin on a path without shocks. That path leaves out pandemics, so mean
+margins differ; one row re-prices all four to the same mean, and there C falls below B.
 
 | | A | B | C | D |
 |---|---:|---:|---:|---:|
+| Operator margin, mean | {{archetypes.json:metrics.A.margin_mean|pct1}} | {{archetypes.json:metrics.B.margin_mean|pct1}} | {{archetypes.json:metrics.C.margin_mean|pct1}} | {{archetypes.json:metrics.D.margin_mean|pct1}} |
 | Operator margin, fifth percentile | {{archetypes.json:metrics.A.margin_p5|pct1}} | {{archetypes.json:metrics.B.margin_p5|pct1}} | {{archetypes.json:metrics.C.margin_p5|pct1}} | {{archetypes.json:metrics.D.margin_p5|pct1}} |
 | Operator margin, ninety-fifth percentile | {{archetypes.json:metrics.A.margin_p95|pct1}} | {{archetypes.json:metrics.B.margin_p95|pct1}} | {{archetypes.json:metrics.C.margin_p95|pct1}} | {{archetypes.json:metrics.D.margin_p95|pct1}} |
 | Operator loses money over the term | {{archetypes.json:metrics.A.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.B.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.C.p_loss_cumulative|pct0}} | {{archetypes.json:metrics.D.p_loss_cumulative|pct0}} |
+| The same, without the assumed pandemic | {{archetypes.json:no_pandemic.A.p_loss_cumulative|pct0}} | {{archetypes.json:no_pandemic.B.p_loss_cumulative|pct0}} | {{archetypes.json:no_pandemic.C.p_loss_cumulative|pct0}} | {{archetypes.json:no_pandemic.D.p_loss_cumulative|pct0}} |
+| The same, priced to equal mean margin | {{archetypes.json:same_mean_margin.A.p_loss_cumulative|pct0}} | {{archetypes.json:same_mean_margin.B.p_loss_cumulative|pct0}} | {{archetypes.json:same_mean_margin.C.p_loss_cumulative|pct0}} | {{archetypes.json:same_mean_margin.D.p_loss_cumulative|pct0}} |
 | Authority's present value, standard deviation (S$m) | {{archetypes.json:metrics.A.authority_npv_sd|.0f}} | {{archetypes.json:metrics.B.authority_npv_sd|.0f}} | {{archetypes.json:metrics.C.authority_npv_sd|.0f}} | {{archetypes.json:metrics.D.authority_npv_sd|.0f}} |
-| Operator keeps, per extra dollar from ridership | {{archetypes.json:marginal_incentives.expected.A.revenue|.2f}} | {{archetypes.json:marginal_incentives.expected.B.revenue|.2f}} | {{archetypes.json:marginal_incentives.expected.C.revenue|.2f}} | {{archetypes.json:marginal_incentives.expected.D.revenue|.2f}} |
+| Operator keeps, per extra dollar from ridership over the term | {{archetypes.json:incentive_over_term.A.whole_term|.2f}} | {{archetypes.json:incentive_over_term.B.whole_term|.2f}} | {{archetypes.json:incentive_over_term.C.whole_term|.2f}} | {{archetypes.json:incentive_over_term.D.whole_term|.2f}} |
 
 Four points follow.
 
@@ -60,9 +63,8 @@ Four points follow.
 2. **Protection costs incentive.** B removes the operator's reason to grow ridership, so effort has to be bought
    through the incentive regime; in the model one standard deviation of reliability moves
    S${{archetypes.json:headline.reliability_swing_B|.0f}}m of present value between the parties. C keeps about
-   half the incentive on the expected path but only
-   {{archetypes.json:marginal_incentives.ridership 15% above projection.C.revenue|.2f}} per dollar once the upper
-   band applies.
+   half the incentive over the term, but only {{archetypes.json:headline.C_keep_last_year|.2f}} per dollar in the last
+   {{archetypes.json:headline.C_years_upper_band|int}} years, when the upper band applies.
 3. **Fare lag is a contract term in disguise.** If yearly fare increases are capped at
    {{archetypes.json:params.shock_fare_cap|pct0}} and the deferral is covered by subsidy, the authority bears
    about S${{archetypes.json:headline.fare_cap_cost_authority_A|.0f}}m under A; uncovered, the operator bears
@@ -82,12 +84,13 @@ an {{procurement.json:years|int}}-year term from {{procurement.json:aggressive_b
 one tender (F24), is one protection; testing a bid against cost scenarios is another.
 
 **RTS Link.** The published opening estimate of {{rts.json:inputs.opening_estimate|int}} passengers a day (F69) is
-{{rts.json:opening_share_of_woodlands|pct0}} of Woodlands Checkpoint's daily volume (F77). No fare had been
-announced when sources were checked (F66). At an illustrative S${{rts.json:inputs.reference_fare|.0f}}, yearly
+{{rts.json:opening_share_of_woodlands|pct0}} of Woodlands Checkpoint's daily volume (F77). The press reported
+one-way fares of {{fact:F82}} in December 2026 (F82, UNVERIFIED). At an illustrative S${{rts.json:inputs.reference_fare|.0f}}, yearly
 revenue would be S${{rts.json:reference_revenue_m|.0f}}m; against an illustrative yearly cost of
 S${{rts.json:inputs.reference_cost_m|.0f}}m break-even needs
-{{rts.json:break_even.1.by_fare.1.daily_trips|int}} trips a day. The operator's costs are not public, so this
-frames the question and does not answer it. If half of tickets were priced in ringgit, the range of exchange
+{{rts.json:break_even.1.by_fare.1.daily_trips|int}} trips a day. The reported fares average S${{rts.json:reported_fares.average_sgd|.2f}}, giving
+S${{rts.json:reported_fares.revenue_sgd_m|.0f}}m and {{rts.json:reported_fares.break_even_daily_trips|int}} trips. The operator's costs are not public, so this
+frames the question and does not answer it. If half of revenue were priced in ringgit, the range of exchange
 rates since 2015 would move revenue between {{rts.json:fx_sensitivity.2.revenue_factor|pct0}} and
 {{rts.json:fx_sensitivity.0.revenue_factor|pct0}} of the launch level; costs in the same currency mix offset most
 of that.

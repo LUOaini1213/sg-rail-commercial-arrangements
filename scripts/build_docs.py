@@ -62,14 +62,16 @@ def _row(cells) -> str:
 def table(name: str, res: dict) -> str:
     ar, rts, pr = res["archetypes.json"], res["rts.json"], res["procurement.json"]
     if name == "metrics":
-        out = [_row(["Archetype", "Margin: 5th percentile", "Median", "95th percentile", "Loss in a given year",
-                     "Loss over the term", "Operator worst-tail average", "Authority: standard deviation"]),
-               _row(["---"] + ["---:"] * 7)]
+        out = [_row(["Archetype", "Margin: mean", "5th percentile", "Median", "95th percentile", "Loss in a given year",
+                     "Loss over the term", "Loss over the term if priced to the same mean margin",
+                     "Operator worst-tail average", "Authority: standard deviation"]),
+               _row(["---"] + ["---:"] * 9)]
         for k in A:
             m = ar["metrics"][k]
-            out.append(_row([f"{k}. {m['name']}", f"{m['margin_p5'] * 100:.1f}%", f"{m['margin_p50'] * 100:.1f}%",
+            out.append(_row([f"{k}. {m['name']}", f"{m['margin_mean'] * 100:.1f}%", f"{m['margin_p5'] * 100:.1f}%", f"{m['margin_p50'] * 100:.1f}%",
                              f"{m['margin_p95'] * 100:.1f}%", f"{m['p_loss_year'] * 100:.0f}%",
-                             f"{m['p_loss_cumulative'] * 100:.0f}%", f"{m['operator_npv_cvar5']:,.0f}",
+                             f"{m['p_loss_cumulative'] * 100:.0f}%",
+                             f"{ar['same_mean_margin'][k]['p_loss_cumulative'] * 100:.0f}%", f"{m['operator_npv_cvar5']:,.0f}",
                              f"{m['authority_npv_sd']:,.0f}"]))
         return "\n".join(out)
     if name == "risk":

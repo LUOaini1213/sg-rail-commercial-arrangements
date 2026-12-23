@@ -1,10 +1,10 @@
 {
-  "n_facts": 81,
+  "n_facts": 82,
   "n_verified": 76,
-  "n_unverified": 5,
-  "n_sources": 39,
+  "n_unverified": 6,
+  "n_sources": 40,
   "n_verified_quotes_found": 76,
   "verified_quotes_missing": [],
-  "n_unverified_quotes_found": 2,
-  "checked_on": "2026-11-23"
+  "n_unverified_quotes_found": 3,
+  "checked_on": "2026-12-23"
 }

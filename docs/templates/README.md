@@ -18,7 +18,7 @@ three steps:
    Bahru-Singapore Rapid Transit System (RTS) Link, with a quoted passage and a link for each claim;
 2. a **stylised model** of four contract archetypes for one line, with a Monte Carlo simulation of who ends up
    bearing which risk;
-3. **scenario arithmetic** for the RTS Link, built only on published capacity, ridership and checkpoint figures.
+3. **scenario arithmetic** for the RTS Link, built on published capacity, ridership and checkpoint figures.
 
 Readers short of time: [one-page summary](docs/one_page_summary.md), then the [policy brief](docs/policy_brief.md).
 
@@ -31,26 +31,38 @@ and {{archetypes.json:n_sims|int}} simulated paths. They describe the archetypes
   {{provenance.json:facts.n_verified|int}} VERIFIED against a primary source and
   {{provenance.json:facts.n_unverified|int}} UNVERIFIED. {{provenance.json:facts.n_conflicts|int}} rows record a
   conflict or a superseded statement. See [docs/fact_base.md](docs/fact_base.md).
-- **Latest dated statements found** (sources accessed {{fact_check.json:checked_on|str}}): RTS Link passenger
-  service is expected in {{fact:F72}}, subject to safety certification and regulatory approval (F72); no RTS
-  fare had been published (F66, F74); the Cross Island Line operating contract was {{fact:F25}} in November 2024
-  and no later award was found (F25, F34).
-- **Same expected margin, very different spread.** Each archetype is priced to give the operator a
-  {{archetypes.json:params.target_margin|pct0}} margin on the expected path. Across the simulations the operator
-  loses money over the whole term in {{archetypes.json:metrics.A.p_loss_cumulative|pct0}} of runs under a
+- **Latest dated statements found** (VERIFIED quotes last re-checked {{fact_check.json:checked_on|str}}): RTS Link passenger
+  service is expected in {{fact:F72}}, subject to safety certification and regulatory approval (F72); the press
+  reported the operator's one-way fares in December 2026 as {{fact:F82}} (F82, UNVERIFIED: no official page was
+  found); the Cross Island Line operating contract was {{fact:F25}} in November 2024 and no later award was found (F25, F34).
+- **Same margin on the expected path, very different spread.** Each archetype is priced to give the operator a
+  {{archetypes.json:params.target_margin|pct0}} margin on a path without shocks. Across the simulations the operator
+  loses money over the whole term (present value below zero) in {{archetypes.json:metrics.A.p_loss_cumulative|pct0}} of runs under a
   net-cost concession (A), {{archetypes.json:metrics.B.p_loss_cumulative|pct0}} under a gross-cost service fee
   (B) and {{archetypes.json:metrics.C.p_loss_cumulative|pct0}} under a hybrid with sharing bands (C). The
   authority's position moves the other way: the standard deviation of its present value is
   S${{archetypes.json:metrics.A.authority_npv_sd|.0f}}m under A, S${{archetypes.json:metrics.B.authority_npv_sd|.0f}}m
   under B and S${{archetypes.json:metrics.C.authority_npv_sd|.0f}}m under C.
+- **The order of B and C depends on how they are priced.** The path without shocks leaves out pandemics, so the mean
+  margin across simulations is {{archetypes.json:metrics.A.margin_mean|pct1}} under A,
+  {{archetypes.json:metrics.B.margin_mean|pct1}} under B and {{archetypes.json:metrics.C.margin_mean|pct1}} under C.
+  Priced instead to the same {{archetypes.json:params.target_margin|pct0}} mean margin, the loss probabilities are
+  {{archetypes.json:same_mean_margin.A.p_loss_cumulative|pct0}}, {{archetypes.json:same_mean_margin.B.p_loss_cumulative|pct0}}
+  and {{archetypes.json:same_mean_margin.C.p_loss_cumulative|pct0}}: A stays far riskier, but C falls below B.
+- **Most of the gap between A and B is the assumed pandemic.** The model gives a pandemic-like ridership fall a
+  {{archetypes.json:params.pandemic_prob|pct0}} chance of starting each year, which is the author's assumption. With it switched off and
+  prices unchanged, the loss probabilities are {{archetypes.json:no_pandemic.A.p_loss_cumulative|pct0}} under A,
+  {{archetypes.json:no_pandemic.B.p_loss_cumulative|pct0}} under B, {{archetypes.json:no_pandemic.C.p_loss_cumulative|pct0}} under C
+  and {{archetypes.json:no_pandemic.D.p_loss_cumulative|pct0}} under D.
 - **Ridership risk goes where the fare box goes.** A fall in ridership of one tenth costs the operator all of the
   lost surplus under A, none under B and {{archetypes.json:headline.ridership_share_C|pct0}} under C
   with the illustrative bands.
 - **Incentives are the price of protection.** Under B the operator keeps nothing from extra ridership, so the
   contract has to buy effort through incentive payments. Under C the operator keeps
-  {{archetypes.json:marginal_incentives.expected.C.revenue|.2f}} of each extra dollar on the expected path and
-  {{archetypes.json:marginal_incentives.ridership 15% above projection.C.revenue|.2f}} once profits are in the
-  upper sharing band.
+  {{archetypes.json:incentive_over_term.C.whole_term|.2f}} of each extra dollar over the term on the expected path:
+  all of it in the first {{archetypes.json:headline.C_years_keeping_all|int}} years, but only
+  {{archetypes.json:headline.C_keep_last_year|.2f}} in the last {{archetypes.json:headline.C_years_upper_band|int}},
+  when profits are in the upper sharing band.
 - **Who pays for deferred fare increases depends on one design choice.** Capping yearly fare increases at
   {{archetypes.json:params.shock_fare_cap|pct0}} instead of {{archetypes.json:params.fare_cap|pct0}} costs the
   authority S${{archetypes.json:headline.fare_cap_cost_authority_A|.0f}}m in present value under A when the deferral
@@ -62,14 +74,16 @@ and {{archetypes.json:n_sims|int}} simulated paths. They describe the archetypes
   is S${{rts.json:reference_revenue_m|.0f}}m a year. Against an illustrative yearly cost of
   S${{rts.json:inputs.reference_cost_m|.0f}}m, break-even needs about
   {{rts.json:break_even.1.by_fare.1.daily_trips|int}} trips a day
-  ({{rts.json:break_even.1.by_fare.1.share_of_opening_estimate|pct0}} of the opening estimate). The operator's
+  ({{rts.json:break_even.1.by_fare.1.share_of_opening_estimate|pct0}} of the opening estimate). The fares
+  reported in December 2026 (F82) average S${{rts.json:reported_fares.average_sgd|.2f}} with equal trips each way, which gives S${{rts.json:reported_fares.revenue_sgd_m|.0f}}m a year and a
+  break-even of {{rts.json:reported_fares.break_even_daily_trips|int}} trips ({{rts.json:reported_fares.break_even_share_of_opening_estimate|pct0}}). The operator's
   real costs are not public, so this is a way of framing the question and not a finding about viability.
 - **Inconvenient results.** The stylised line covers its operating cost from fares
   ({{archetypes.json:sanity.model_fare_to_opex|.2f}}), while the two published loss-making years used as a
   check show {{archetypes.json:sanity.dtl_fy2017_fare_to_opex|.2f}} and
   {{archetypes.json:sanity.smrt_trains_fy2018_fare_to_opex|.2f}}; the model is healthier than that history. The
-  high loss probabilities under A and D come from a thin margin meeting assumed volatilities; they are a
-  property of the assumptions, not evidence about any operator.
+  high loss probabilities under A and D come mostly from an assumed pandemic tail that the pricing leaves out, on
+  top of a thin margin and assumed volatilities; they are a property of the assumptions, not evidence about any operator.
 
 ## What the public record says
 
@@ -104,7 +118,8 @@ what any contract "is".
 One line, sized on the Downtown Line's 2025 ridership (F52), with an average fare per boarding derived from
 published figures. The four archetypes, with explicit payoff functions in `railca/archetypes.py`:
 
-- **A. Net-cost concession.** The operator keeps fare and non-fare revenue and pays a fixed licence charge.
+- **A. Net-cost concession.** The operator keeps fare and non-fare revenue and pays a licence charge that is
+  fixed apart from indexation to inflation.
 - **B. Gross-cost service fee.** The authority keeps all revenue and pays an indexed fee, with a capped incentive
   or deduction for reliability.
 - **C. Hybrid.** As A, plus the authority shares a fare-revenue shortfall beyond a deadband, and takes a share of
@@ -115,15 +130,23 @@ published figures. The four archetypes, with explicit payoff functions in `railc
 In every archetype, operator payoff plus authority payoff equals the system surplus; a property test checks this.
 The Monte Carlo draws ridership (with a pandemic-like tail taken from the 2020 to 2023 ridership record, F50),
 energy prices, wage growth and inflation, and applies the fare formula with a yearly cap so that fare increases
-lag costs.
+can lag costs. On the expected path the cap does not bind.
 
 ### Distribution of outcomes
 
-Present values in S$ million. "Worst-tail average" is the mean of the worst twentieth of runs.
+Present values in S$ million. "Loss over the term" means a present value below zero; "worst-tail average" is the
+mean of the worst twentieth of runs. The last loss column re-prices each archetype to a
+{{archetypes.json:params.target_margin|pct0}} mean margin across the simulated paths; the other columns use the price
+set on the expected path.
 
 {{table:metrics}}
 
 ![Operator margin spread by archetype](figures/margin_spread.png)
+
+Losses in a given year are partly timing. Revenue grows faster than costs in the model, so even without any
+shock the operator is in deficit in the first {{archetypes.json:expected_path_loss_years.A|int}} of
+{{archetypes.json:years|int}} years under A, {{archetypes.json:expected_path_loss_years.C|int}} under C,
+{{archetypes.json:expected_path_loss_years.D|int}} under D and {{archetypes.json:expected_path_loss_years.B|int}} under B.
 
 Archetype D pays for its own operating assets, so its authority column is not comparable with the others. Over a
 {{archetypes.json:concession_30_years.years|int}}-year term the chance of at least one pandemic-like event at
@@ -142,6 +165,9 @@ Under B a rise in energy or wage costs also raises regulated fares through the f
 authority's position improves slightly while the operator's worsens: the fee is only partly indexed.
 
 ### Marginal incentives
+
+Measured in the sixth year of the term. Under C the share changes over the term, because the operator's margin rises
+through the bands: see the headline above and `incentive_over_term` in `results/archetypes.json`.
 
 {{table:incentives}}
 
@@ -174,8 +200,9 @@ an estimated {{rts.json:inputs.opening_estimate|int}} passengers a day on openin
 {{rts.json:inputs.hours|int}}-hour day and a peaked load profile the line could carry about
 {{rts.json:ceiling.peaked_profile|int}} trips a day.
 
-Fares had not been announced when the sources were checked. The fare levels below are illustrative. For
-reference, the shuttle train costs RM{{rts.json:inputs.shuttle_fare_myr|.0f}} from Johor Bahru (about
+The fare levels below are illustrative and were chosen before any fare was known. On the fares reported in
+December 2026, S${{rts.json:reported_fares.fare_sgd|.0f}} from Woodlands North and RM{{rts.json:reported_fares.fare_myr|.0f}} from Bukit Chagar (F82, UNVERIFIED), the average is
+S${{rts.json:reported_fares.average_sgd|.2f}} a trip if as many people travel each way, close to the S${{rts.json:revenue.0.by_fare.2.fare_sgd|.0f}} column. For reference, the shuttle train costs RM{{rts.json:inputs.shuttle_fare_myr|.0f}} from Johor Bahru (about
 S${{rts.json:shuttle_fare_myr_in_sgd|.2f}}) and S${{rts.json:inputs.shuttle_fare_sgd|.0f}} from Woodlands for
 non-Malaysians (F80); a press-reported indicative range for the RTS Link of S${{rts.json:inputs.press_range_low|.0f}}
 to S${{rts.json:inputs.press_range_high|.0f}} is UNVERIFIED (F75).
@@ -192,13 +219,14 @@ Break-even trips a day against illustrative cost bands (share of the opening est
 
 **Exchange rate.** Since {{rts.json:fx.first_date|str}} the ringgit has ranged from
 {{rts.json:fx.min|.2f}} to {{rts.json:fx.max|.2f}} per Singapore dollar, with annualised volatility of
-{{rts.json:fx.annual_volatility|pct1}} (ECB reference rates, cross rate derived). If half of tickets were priced
+{{rts.json:fx.annual_volatility|pct1}} (ECB reference rates, cross rate derived). If half of revenue were priced
 in ringgit at a rate fixed at launch, at the opening estimate and a S${{rts.json:inputs.reference_fare|.0f}} fare:
 
 {{table:rts_fx}}
 
-Costs in the same currency mix as revenue offset most of the exposure. How tickets will be priced in each
-currency is not public; the half-and-half split is a placeholder.
+Costs in the same currency mix as revenue offset most of the exposure. The half-and-half split of
+revenue is a placeholder. On the reported fares (F82), ringgit tickets would be half of trips but only
+{{rts.json:reported_fares.myr_share_of_revenue|pct0}} of revenue, so the effect on revenue would be about half of that shown.
 
 ![Ringgit per Singapore dollar](figures/myr_per_sgd.png)
 
@@ -214,7 +242,8 @@ These are benefits to travellers, not operator revenue, and the minutes saved ar
 - Contract terms in the model are placeholders. Real sharing bands, incentive sizes, fee indexation and any
   concession payments are not public.
 - Costs do not respond to ridership, demand does not respond to fares, and the drivers are drawn independently.
-- The fare per boarding is backed out from one published contribution figure and is approximate.
+- The fare per boarding is backed out from one published contribution figure and is approximate. The boardings
+  include the Thomson-East Coast Line, whose fares go to the Government, so it may be slightly low.
 - Operator financials used for the check are old (2017 and 2018) or cover bus and rail together.
 - "None found" rows (F34, F37) are absence of evidence on one date.
 - The fact base is a snapshot on {{fact_check.json:checked_on|str}}. The RTS Link opening and fares are moving
@@ -247,7 +276,7 @@ python scripts/run_all.py            # results/*.json, the workbook, figures (of
 python scripts/build_docs.py         # README and docs from templates
 python -m pytest -q                  # {{tests.json:n_tests|int}} tests, offline
 python scripts/mutate.py --record final
-python scripts/verify_facts.py       # needs network: re-opens every source
+python scripts/verify_facts.py       # needs network: re-opens every source; add --record to update the record
 ```
 
 The Excel workbook `results/rail_contract_model.xlsx` holds the expected-path model for the four archetypes and

@@ -72,8 +72,12 @@ MUTANTS = [
     (ANA, "uncovered = dict(p, deferral_cover=0.0)", "uncovered = dict(p, deferral_cover=1.0)"),
     (ANA, 'cut = dict(drv, opex=drv["opex"] - 0.1)', 'cut = dict(drv, opex=drv["opex"] + 0.1)'),
     (ANA, '"p_at_least_one_pandemic": float(1.0 - (1.0 - p["pandemic_prob"]) ** 29)', '"p_at_least_one_pandemic": float(1.0 - (1.0 - p["pandemic_prob"]) ** 30)'),
+    (ANA, "r = payoffs(p, drv, dict(terms, **{k: x}))[k]", "r = payoffs(p, paths.deterministic(p), dict(terms, **{k: x}))[k]"),
+    (ANA, 'float(npv(d_op, p["discount"])[0] / npv(d_all, p["discount"])[0])', "float((d_op / d_all)[0, 5])"),
+    (ANA, "paths.simulate(dict(p, pandemic_prob=0.0), n, seed)", "paths.simulate(p, n, seed)"),
     # RTS Link arithmetic
     (RTS, "peaked = capacity * 2 * (peak_hours + (hours - peak_hours) * offpeak_load)", "peaked = capacity * (peak_hours + (hours - peak_hours) * offpeak_load)"),
+    (RTS, "average = (fare_sgd + fare_myr / rate) / 2.0", "average = (fare_sgd + fare_myr) / 2.0"),
     (RTS, "return annual_cost_m * 1e6 / (365.0 * fare_sgd)", "return annual_cost_m * 1e6 / (360.0 * fare_sgd)"),
     (RTS, "return (1.0 - myr_share) + myr_share * rate0 / rate", "return (1.0 - myr_share) + myr_share * rate / rate0"),
     (RTS, "month_end[d[:7]] = v", "month_end[d[:4]] = v"),
@@ -84,6 +88,7 @@ MUTANTS = [
      "return w_quality * quality / best_quality + (1.0 - w_quality) * price / lowest_price"),
     (PROC, "return dp / (dp + dq)", "return dq / (dp + dq)"),
     (PROC, 'trial = dict(terms, B=terms["B"] * (1.0 - d))', 'trial = dict(terms, B=terms["B"] * (1.0 + d))'),
+    (PROC, 'float((analysis.npv(r["operator"], p["discount"]) < 0).mean())', 'float((r["operator"].sum(axis=1) < 0).mean())'),
     # workbook formulas and their Python counterpart (the comparison test has to notice either side moving)
     (WB, '("granted", "0", "MIN({c}8,fare_cap)"),', '("granted", "0", "MAX({c}8,fare_cap)"),'),
     (WB, '("deferred", "0", "{c}8-{c}9"),', '("deferred", "0", "{c}8"),'),

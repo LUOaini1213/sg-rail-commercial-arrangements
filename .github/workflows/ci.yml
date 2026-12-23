@@ -18,12 +18,15 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      # The tests come first: run_all.py overwrites results/, after which the golden test would compare a fresh run with itself.
+      - name: Tests, including the committed results and workbook against a fresh run
+        run: python -m pytest -q
+      - name: Generated documents match the committed results
+        run: python scripts/build_docs.py --check
       - name: Re-run every analysis offline (no network is used)
         run: python scripts/run_all.py --no-figures
-      - name: Generated documents are up to date
+      - name: Generated documents match the re-run results
         run: python scripts/build_docs.py --check
-      - name: Tests, including the workbook comparison and the golden results
-        run: python -m pytest -q
 
   mutation:
     runs-on: ubuntu-latest

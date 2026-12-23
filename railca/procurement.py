@@ -50,7 +50,7 @@ def aggressive_bids(p: dict, n: int = 20000, seed: int = 20261124, years: int = 
         m = analysis.cumulative_margin(r["operator"], r["revenue"])
         rows.append({"discount": d, "fee_m": float(trial["B"]), "margin_mean": float(m.mean()),
                      "margin_p5": float(np.percentile(m, 5)),
-                     "p_loss_cumulative": float((r["operator"].sum(axis=1) < 0).mean()),
+                     "p_loss_cumulative": float((analysis.npv(r["operator"], p["discount"]) < 0).mean()),
                      "p_loss_year": float((r["operator"] < 0).mean())})
     return rows
 

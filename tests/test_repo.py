@@ -1,5 +1,6 @@
 """Workbook-versus-Python comparison, fact-base integrity, and repository hygiene."""
 import csv
+import html
 import json
 import re
 import subprocess
@@ -123,6 +124,50 @@ def test_fact_counts_and_conflicts():
     assert check["verified_quotes_missing"] == [] and check["n_verified_quotes_found"] == c["n_verified"]
 
 
+def test_verify_facts_never_replaces_the_record_after_a_failed_or_cached_run(tmp_path, monkeypatch):
+    from scripts import verify_facts as vf
+    committed = vf.MANIFEST.read_bytes()
+    monkeypatch.setattr(vf, "MANIFEST", tmp_path / "manifest.csv")
+    monkeypatch.setattr(vf, "OUT", tmp_path / "fact_check.json")
+    monkeypatch.setattr(vf, "fetch", lambda url, cache, refresh: tmp_path / "missing")
+    vf.MANIFEST.write_bytes(committed)
+    for extra in ([], ["--record"], ["--cached", "--record"]):
+        monkeypatch.setattr(sys, "argv", ["verify_facts.py", "--cache", str(tmp_path / "c"), *extra])
+        assert vf.main() == 1
+    assert vf.MANIFEST.read_bytes() == committed and not vf.OUT.exists()
+
+
+def test_verify_facts_records_a_good_run_and_keeps_the_old_row_of_a_page_that_no_longer_opens(tmp_path, monkeypatch):
+    from scripts import verify_facts as vf
+    with vf.MANIFEST.open(encoding="utf-8", newline="") as fh:
+        old = {r["url"]: r for r in csv.DictReader(fh)}
+    verified = {r["source_url"] for r in FACTS if r["status"] == "VERIFIED"}
+    gone = next(r["source_url"] for r in FACTS if r["source_url"] not in verified)
+
+    def fetch(url, cache, refresh):
+        page = tmp_path / vf.cache_name(url)
+        if url != gone:
+            page.write_text("\n".join(html.escape(r["quote"]) for r in FACTS if r["source_url"] == url) or "x", encoding="utf-8")
+        return page
+
+    monkeypatch.setattr(vf, "fetch", fetch)
+    monkeypatch.setattr(vf, "OUT", tmp_path / "fact_check.json")
+    monkeypatch.setattr(vf, "MANIFEST", tmp_path / "manifest.csv")
+    vf.MANIFEST.write_text("url,publisher,bytes,sha256,accessed\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["verify_facts.py", "--cache", str(tmp_path / "c"), "--record"])
+    assert vf.main() == 1 and not vf.OUT.exists()              # no earlier row to keep: refuse
+    with vf.MANIFEST.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(old[gone]))
+        w.writeheader()
+        w.writerow(old[gone])
+    assert vf.main() == 0
+    with vf.MANIFEST.open(encoding="utf-8", newline="") as fh:
+        new = {r["url"]: r for r in csv.DictReader(fh)}
+    today = json.loads(vf.OUT.read_text(encoding="utf-8"))["checked_on"]
+    assert set(new) == {r["source_url"] for r in FACTS} and new[gone] == old[gone]
+    assert all(r["accessed"] == today for u, r in new.items() if u != gone)
+
+
 def test_manifest_covers_every_source():
     with (ROOT / "data" / "sources_manifest.csv").open(encoding="utf-8", newline="") as fh:
         man = {r["url"]: r for r in csv.DictReader(fh)}
@@ -151,6 +196,8 @@ def test_model_anchors_agree_with_the_fact_base():
     assert "10,000" in f["F62"]["quote"] and rts.CAPACITY_PPHPD == 10_000
     assert "40,000" in f["F69"]["quote"] and "300,000" in f["F77"]["quote"] and "30-year" in f["F64"]["quote"]
     assert "RM5" in f["F80"]["quote"] and "SGD5" in f["F80"]["quote"]
+    assert f["F82"]["status"] == "UNVERIFIED" and "RM9 from JB, S$9 from Singapore" in f["F82"]["quote"]
+    assert rts.REPORTED_FARE_SGD == rts.REPORTED_FARE_MYR == 9.0
     assert f["F75"]["status"] == "UNVERIFIED" and "S$5 to S$7" in f["F75"]["quote"]
 
 
@@ -237,6 +284,8 @@ def test_ci_workflow_runs_offline_steps():
     wf = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     for step in ("run_all.py", "build_docs.py --check", "pytest", "mutate.py"):
         assert step in wf
+    # run_all.py overwrites results/, so the committed results have to be tested before it runs
+    assert wf.index("run: python -m pytest") < wf.index("run: python scripts/run_all.py")
     assert "verify_facts" not in wf and "fetch_fx" not in wf
 
 
@@ -254,12 +303,14 @@ def test_mutation_record_is_complete():
         assert len(rec[key]["survivors"]) == rec[key]["total"] - rec[key]["killed"]
     assert rec["final"]["killed"] + len(rec["final"]["equivalent"]) == rec["final"]["total"]
     assert rec["final"]["killed"] >= rec["first"]["killed"]
+    from scripts import mutate
+    assert rec["final"]["total"] == len(mutate.MUTANTS)
 
 
 # --- golden: committed results equal a fresh run -----------------------------------------------------------------
 @pytest.mark.golden
 def test_committed_results_match_a_fresh_run():
-    from railca import procurement, rts
+    from scripts import run_all
 
     def close(a, b, path=""):
         if isinstance(a, dict):
@@ -275,12 +326,22 @@ def test_committed_results_match_a_fresh_run():
         else:
             assert a == b, path
 
-    committed = json.loads((ROOT / "results" / "archetypes.json").read_text(encoding="utf-8"))
-    fresh = analysis.run(P)
-    for k in fresh:
-        close(json.loads(json.dumps(fresh[k])), committed[k], k)
-    close(json.loads(json.dumps(rts.run())), json.loads((ROOT / "results" / "rts.json").read_text(encoding="utf-8")), "rts")
-    proc = json.loads((ROOT / "results" / "procurement.json").read_text(encoding="utf-8"))
-    close(json.loads(json.dumps(procurement.run(P)["aggressive_bids"])), proc["aggressive_bids"], "bids")
+    fresh = run_all.compute()
+    assert set(fresh) == {"archetypes.json", "rts.json", "procurement.json", "provenance.json"}
+    for name, obj in fresh.items():
+        close(json.loads(json.dumps(obj)), json.loads((ROOT / "results" / name).read_text(encoding="utf-8")), name)
     wb = json.loads((ROOT / "results" / "workbook.json").read_text(encoding="utf-8"))
     assert wb["max_abs_difference"] < 1e-9 and wb["cells_compared"] > 500
+
+
+@pytest.mark.golden
+def test_committed_workbook_matches_a_fresh_build(tmp_path):
+    new = load_workbook(workbook.build(P, TERMS, tmp_path / "fresh.xlsx"))
+    old = load_workbook(workbook.PATH)
+    assert old.sheetnames == new.sheetnames
+    for ws in new:
+        assert old[ws.title].dimensions == ws.dimensions
+        for row in ws.iter_rows():
+            for c in row:
+                got = old[ws.title][c.coordinate].value
+                assert got == (pytest.approx(c.value, rel=1e-9, abs=1e-9) if isinstance(c.value, float) else c.value), (ws.title, c.coordinate)
